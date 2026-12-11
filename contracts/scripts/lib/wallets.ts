@@ -9,7 +9,7 @@ import type { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signer
 import { NonceManager, Wallet } from "ethers";
 import { ethers } from "hardhat";
 
-import { Ctx, IS_SEPOLIA, cUSDT, mintAndWrap, myBalance, sendLogged, setOperator } from "./context";
+import { Ctx, IS_SEPOLIA, cUSDT, mintAndWrap, myBalance, registerNonceManager, sendLogged, setOperator } from "./context";
 
 export type Actor = HardhatEthersSigner;
 
@@ -25,7 +25,9 @@ export async function actor(ctx: Ctx, label: string, mockIndex: number): Promise
   if (!IS_SEPOLIA) return ctx.signers[mockIndex];
   const w = derive(label);
   // HardhatEthersSigner-compatible enough for our use (address, sendTransaction, signTypedData).
-  const s = new NonceManager(w) as unknown as Actor;
+  const nm = new NonceManager(w);
+  registerNonceManager(w.address, nm);
+  const s = nm as unknown as Actor;
   (s as unknown as { address: string }).address = w.address;
   return s;
 }

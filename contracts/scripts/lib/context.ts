@@ -214,6 +214,19 @@ export async function retryStale<T>(fn: () => Promise<T>, tries = 8): Promise<T>
   }
 }
 
+// Pre-broadcast failures caused by a lagging node: gas estimation against state that lacks our previous tx
+// ("execution reverted"), or a stale pending nonce. Nothing was broadcast, so the send can be retried safely.
+const PRE_BROADCAST = /execution reverted|nonce too low|nonce has already been used|replacement (transaction )?underpriced/i;
+const nonceManagers = new Map<string, { reset: () => void }>();
+/** Derived wallets register their ethers NonceManager so a failed (never broadcast) send can release its nonce. */
+export function registerNonceManager(address: string, m: { reset: () => void }) {
+  nonceManagers.set(address.toLowerCase(), m);
+}
+function fromOf(e: unknown): string | undefined {
+  const t = (e as { transaction?: { from?: string } })?.transaction;
+  return t?.from?.toLowerCase();
+}
+
 export async function sendLogged(
   action: string,
   contract: string,
@@ -221,7 +234,22 @@ export async function sendLogged(
   extra: { roundId?: bigint; result?: string } = {},
 ): Promise<{ rc: TransactionReceipt; entry: TxLogEntry }> {
   const t0 = Date.now();
-  const tx = await send();
+  let tx: ContractTransactionResponse | TransactionResponse;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      tx = await send();
+      break;
+    } catch (e) {
+      const msg = String((e as Error)?.message ?? e);
+      if (attempt >= 4 || !PRE_BROADCAST.test(msg)) throw e;
+      // ethers' NonceManager counts the nonce even when estimation fails: release it before retrying.
+      const from = fromOf(e);
+      if (from) nonceManagers.get(from)?.reset();
+      else nonceManagers.forEach((m) => m.reset());
+      console.warn(`  [retry ${attempt + 1}/4] ${action}: ${msg.split("\n")[0].slice(0, 120)}`);
+      await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+    }
+  }
   const rc = (await tx.wait())!;
   const latencyMs = Date.now() - t0;
   lastMinedBlock = Math.max(lastMinedBlock, rc.blockNumber);
