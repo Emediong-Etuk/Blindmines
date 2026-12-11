@@ -23,6 +23,8 @@ jobs:
         run: pnpm --filter @blind-mines/contracts check:acl
       - run: pnpm --filter @blind-mines/contracts lint:sol
       - run: pnpm --filter @blind-mines/contracts compile
+      - name: Type-check contracts, tests and scripts
+        run: pnpm --filter @blind-mines/contracts exec tsc --noEmit
       - name: Tests (FHEVM mock)
         run: pnpm --filter @blind-mines/contracts test
         env:

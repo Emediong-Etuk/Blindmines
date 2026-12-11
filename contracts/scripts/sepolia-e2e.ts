@@ -21,7 +21,7 @@ import * as path from "path";
 
 import { KMAX_BY_LEVEL } from "./lib/levels";
 import { runKeeperOnce } from "../../keeper/src/core";
-import { Ctx, IS_SEPOLIA, OUT, cUSDT, decrypt64, fmt, getCtx, myBalance, playRound, sendLogged, sleep } from "./lib/context";
+import { Ctx, IS_SEPOLIA, OUT, cUSDT, decrypt64, fmt, getCtx, myBalance, playRound, sendLogged, sleep, fresh, retryStale } from "./lib/context";
 import { Actor, actor, prepare } from "./lib/wallets";
 
 const ROUNDS = Number(process.env.E2E_ROUNDS ?? 64);
@@ -47,7 +47,7 @@ function randomTiles(k: number, exclude = 0) {
 }
 
 async function decryptHit(ctx: Ctx, who: Actor, roundId: bigint) {
-  const r = await ctx.game.getRound(roundId);
+  const r = await ctx.game.getRound(roundId, fresh());
   return fhevm.userDecryptEbool(r.lastHit, ctx.gameAddr, who);
 }
 
@@ -66,7 +66,7 @@ async function settleTimed(ctx: Ctx, who: Actor, roundId: bigint, level: number,
   const t0 = Date.now();
   const { rc } = await sendLogged(`BlindMines.settle(${action})`, "BlindMines", () => ctx.game.connect(who).settle(roundId), { roundId });
   const t1 = Date.now();
-  const payout = await decrypt64((await ctx.game.getRound(roundId)).payout, ctx.gameAddr, who);
+  const payout = await decrypt64((await ctx.game.getRound(roundId, fresh())).payout, ctx.gameAddr, who);
   const t2 = Date.now();
   sample({ action: `settle:${action}`, level, tiles: 0, encryptMs: 0, txMs: t1 - t0, decryptMs: t2 - t1, totalMs: t2 - t0, txHash: rc.hash });
   return payout;
@@ -89,7 +89,7 @@ async function playScenario(ctx: Ctx, who: Actor, sc: Scenario, i: number): Prom
       const t0 = Date.now();
       const r = await playRound(ctx, "BlindMines", who, stake, level, tiles, true, "play(quick)");
       const t1 = Date.now();
-      const payout = await decrypt64((await ctx.game.getRound(r.roundId)).payout, ctx.gameAddr, who);
+      const payout = await decrypt64((await ctx.game.getRound(r.roundId, fresh())).payout, ctx.gameAddr, who);
       const t2 = Date.now();
       sample({ action: "quick", level, tiles: k, encryptMs: r.encryptMs, txMs: t1 - t0 - r.encryptMs, decryptMs: t2 - t1, totalMs: t2 - t0, txHash: r.rc.hash });
       return `#${r.roundId} quick L${level} k=${k} stake=${fmt(stake)} payout=${fmt(payout)}`;
@@ -125,7 +125,8 @@ async function playScenario(ctx: Ctx, who: Actor, sc: Scenario, i: number): Prom
       const bal = await myBalance(ctx, who);
       const req = sc === "overcap" ? cUSDT(150) : bal + cUSDT(1);
       const r = await playRound(ctx, "BlindMines", who, req, level, 1, true, `play(${sc})`);
-      const code = await fhevm.userDecryptEuint(FhevmType.euint8, await ctx.game.lastError(who.address), ctx.gameAddr, who);
+      const errH = await retryStale(() => ctx.game.lastError(who.address, fresh()));
+      const code = await retryStale(() => fhevm.userDecryptEuint(FhevmType.euint8, errH, ctx.gameAddr, who));
       const after = await myBalance(ctx, who);
       return `#${r.roundId} ${sc} req=${fmt(req)} lastError=${code} balance ${fmt(bal)}→${fmt(after)}`;
     }
@@ -156,7 +157,7 @@ async function finalize(ctx: Ctx) {
     });
     const next = Number(await ctx.game.nextRoundId());
     let open = 0;
-    for (let id = 1; id < next; id++) if (Number((await ctx.game.getRound(id)).status) !== 4) open++;
+    for (let id = 1; id < next; id++) if (Number((await ctx.game.getRound(id, fresh())).status) !== 4) open++;
     console.log(`keeper pass ${pass}: ${acts.length} action(s), ${open} round(s) not attested yet`);
     if (open === 0) return;
     if (IS_SEPOLIA) await sleep(60_000);
@@ -185,7 +186,7 @@ async function main() {
         const sc = SCENARIOS[i % SCENARIOS.length];
         try {
           // an idle round must be settled before this player can start another one
-          const active = await ctx.game.activeRound(who.address);
+          const active = await ctx.game.activeRound(who.address, fresh());
           if (active !== 0n) {
             if (!IS_SEPOLIA) await ethers.provider.send("evm_increaseTime", [31 * 60]);
             else console.log(`  player ${p} still has idle round #${active}; skipping to keep the batch moving`);

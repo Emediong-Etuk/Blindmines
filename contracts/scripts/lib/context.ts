@@ -194,6 +194,26 @@ export type TxLogEntry = {
 const SCRIPT = path.basename(process.argv[1] ?? "script").replace(/\.ts$/, "");
 
 /** Send a tx, wait for it, and append one line to proofs/sepolia-runs.jsonl (or proofs/local/mock-runs.jsonl). */
+// ───────────────────────────── read-after-write on a load-balanced RPC ─────────────────────────────
+// Public Sepolia RPCs are load-balanced: the node answering a read can be a block behind the one that mined our tx.
+// A stale read would be silently wrong (e.g. the pre-tx balance handle, making a payout look like 0), so reads that
+// follow our own writes are pinned to the block of our latest receipt, and retried while a node lacks that block.
+let lastMinedBlock = 0;
+/** Call overrides that pin a view call to (at least) the block of our latest mined transaction. */
+export const fresh = () => (lastMinedBlock > 0 ? { blockTag: lastMinedBlock } : {});
+const STALE = /not authorized|header not found|unknown block|block not found|missing trie node|after last accepted block|block.*(is|not) (yet )?(available|found)/i;
+/** Retry `fn` while the failure looks like a lagging node (never on other errors). */
+export async function retryStale<T>(fn: () => Promise<T>, tries = 8): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries - 1 || !STALE.test(String((e as Error)?.message ?? e))) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+}
+
 export async function sendLogged(
   action: string,
   contract: string,
@@ -204,6 +224,7 @@ export async function sendLogged(
   const tx = await send();
   const rc = (await tx.wait())!;
   const latencyMs = Date.now() - t0;
+  lastMinedBlock = Math.max(lastMinedBlock, rc.blockNumber);
   let hcu: TxLogEntry["hcu"];
   try {
     const h = fhevm.computeTransactionHCU(rc);
@@ -264,14 +285,14 @@ export async function fundPool(ctx: Ctx, which: "BlindMines" | "NaiveMines", amo
 
 /** Decrypt a balance the signer owns (real user decryption on Sepolia; ACL-enforced in the mock too). */
 export async function myBalance(ctx: Ctx, who: HardhatEthersSigner): Promise<bigint> {
-  const h: string = await ctx.token.confidentialBalanceOf(who.address);
+  const h: string = await retryStale(() => ctx.token.confidentialBalanceOf(who.address, fresh()));
   if (h === ethers.ZeroHash) return 0n;
-  return fhevm.userDecryptEuint(FhevmType.euint64, h, ctx.tokenAddr, who);
+  return retryStale(() => fhevm.userDecryptEuint(FhevmType.euint64, h, ctx.tokenAddr, who));
 }
 
 export async function decrypt64(h: string, contract: string, who: HardhatEthersSigner): Promise<bigint> {
   if (h === ethers.ZeroHash) return 0n;
-  return fhevm.userDecryptEuint(FhevmType.euint64, h, contract, who);
+  return retryStale(() => fhevm.userDecryptEuint(FhevmType.euint64, h, contract, who));
 }
 
 export function writeJson(name: string, data: unknown) {

@@ -1,10 +1,10 @@
 /** Gather RoundEvidence for every round of a game from the chain (+ relayer). No wallet required. */
-import type { Log } from "ethers";
+import type { Log, LogDescription } from "ethers";
 import { ethers, fhevm } from "hardhat";
 
 import { Level, RoundEvidence } from "../../../shared/src";
 import type { BlindMines, NaiveMines } from "../../types";
-import { ACL_ABI } from "./context";
+import { ACL_ABI, fresh } from "./context";
 
 const CHUNK = Number(process.env.LOG_CHUNK ?? 9_000);
 const aclIface = new ethers.Interface([
@@ -51,7 +51,7 @@ export async function gatherEvidence(
         return null;
       }
     })
-    .filter((x): x is { l: Log; e: ethers.LogDescription } => !!x && !!x.e);
+    .filter((x): x is { l: Log; e: LogDescription } => !!x && !!x.e);
   const by = (name: string) => parsed.filter((x) => x.e.name === name);
   const kmsTx = new Set(by("PublicDecryptionVerified").map((x) => `${x.l.transactionHash}:${(x.e.args.handlesList as string[]).map((h) => h.toLowerCase()).join(",")}`));
 
@@ -67,7 +67,7 @@ export async function gatherEvidence(
 
   const out: RoundEvidence[] = [];
   for (const id of ids) {
-    const r = await g.getRound(id);
+    const r = await g.getRound(id, fresh());
     if (Number(r.status) === 0) continue;
     const find = (name: string) => by(name).find((x) => x.e.args.roundId === id);
     const st = find("RoundStarted");

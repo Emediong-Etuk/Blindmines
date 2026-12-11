@@ -8,7 +8,7 @@ import { fhevm, network } from "hardhat";
 import * as path from "path";
 
 import { percentile } from "../../shared/src";
-import { IS_SEPOLIA, OUT, cUSDT, decrypt64, getCtx, playRound, writeText } from "./lib/context";
+import { IS_SEPOLIA, OUT, cUSDT, decrypt64, getCtx, playRound, writeText, fresh } from "./lib/context";
 import { actor, prepare } from "./lib/wallets";
 
 async function main() {
@@ -22,7 +22,7 @@ async function main() {
       const t0 = Date.now();
       const r = await playRound(ctx, "BlindMines", who, cUSDT(1), i % 3, 1 << (i % 25), true, "play(latency)");
       const t1 = Date.now();
-      await decrypt64((await ctx.game.getRound(r.roundId)).payout, ctx.gameAddr, who);
+      await decrypt64((await ctx.game.getRound(r.roundId, fresh())).payout, ctx.gameAddr, who);
       const t2 = Date.now();
       fs.appendFileSync(file, JSON.stringify({ ts: new Date().toISOString(), network: network.name, action: "quick", level: i % 3, tiles: 1, encryptMs: r.encryptMs, txMs: t1 - t0 - r.encryptMs, decryptMs: t2 - t1, totalMs: t2 - t0, txHash: r.rc.hash }) + "\n");
       console.log(`  sample ${i + 1}/${extra}: ${((t2 - t0) / 1000).toFixed(1)} s`);
