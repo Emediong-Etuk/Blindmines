@@ -19,8 +19,9 @@ dotenv.config({ path: path.join(root, ".env") });
 async function main() {
   const once = process.argv.includes("--once");
   const rpc = process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
-  const pk = process.env.KEEPER_PK;
-  if (!pk) throw new Error("KEEPER_PK not set");
+  const raw = process.env.KEEPER_PK?.trim();
+  if (!raw) throw new Error("KEEPER_PK not set");
+  const pk = raw.startsWith("0x") ? raw : `0x${raw}`; // MetaMask exports keys without 0x
   let game = process.env.BLIND_MINES_ADDRESS;
   const games: string[] = [];
   const depFile = path.join(root, "proofs/deployments.json");
