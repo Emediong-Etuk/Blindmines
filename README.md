@@ -62,7 +62,7 @@ and every transaction is in [`proofs/sepolia-runs.jsonl`](proofs/sepolia-runs.js
 | Odds are as advertised | RTP 99.00 % at every k (integer Q16 table on-chain). Observed over 144 KMS-attested boards: CALM 12.24 % (p 12.5 %), WILD 50.82 % (p 50 %) inside their 95 % intervals; **CLASSIC 29.13 % (p 25 %, 32 boards) is outside**, see [limitations](#honest-limitations) | [`stats.md`](proofs/stats.md) |
 | Reveal cost is constant | 140,002 HCU for 1 tile and for 10 tiles | [`hcu.md`](proofs/hcu.md) |
 | A Quick round fits in one tx | 4,275,322–4,387,322 HCU global (≤ 21.9 % of 20M), 1,857,000 depth (37.1 % of 5M) | [`hcu.md`](proofs/hcu.md) |
-| Usable latency on Sepolia | _pending: click → result p50 / p95_ | `latency.md` |
+| Usable latency on Sepolia | Quick round, click → decrypted result, one player: **p50 36.6 s, p95 44.9 s** (30 rounds; encrypt 12.9 s, tx 13.8 s, decrypt 9.3 s median). 10 players at once: p50 48.2 s, p95 97.1 s (148 actions) | [`latency.md`](proofs/latency.md) |
 | Every settled round verifies | `pnpm verify` with no wallet: **144 PASS · 0 PENDING · 0 FAIL** (sealed, ACL, publish delay, KMS proof, outcome, payout) | [`audit-report.md`](proofs/audit-report.md) |
 
 ## Run it in 5 minutes
@@ -173,7 +173,9 @@ Full report: [`docs/TESTING_REPORT.md`](docs/TESTING_REPORT.md).
   as noise on a small sample, but the data can't rule out a randomness problem yet. `/verify` keeps the live count.
 - **Independent mines:** each tile is a mine independently, so the mine count varies per board. This is deliberate,
   for exact power-of-two odds, unlike fixed-count Mines.
-- **Sepolia latency:** _pending: measured p50 / p95_.
+- **Sepolia latency:** a Quick round takes about 37 s from click to decrypted result (p95 45 s) with one player, and
+  p95 97 s per action with 10 players at once. Encryption (ZK proof via the relayer), one Sepolia block and the
+  relayer's user decryption each take a large share; it is a testnet game, not an instant one.
 - **Testnet only** (cUSDTMock). Real-money deployment needs gaming licences and a mainnet relayer API key.
 - **Guest burner keys** live in the browser (IndexedDB) and are for testnet only.
 

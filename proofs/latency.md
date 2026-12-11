@@ -1,8 +1,15 @@
 # Blind Mines — latency (Ethereum Sepolia)
 
-Generated 2026-12-11T18:35:56.035Z by `pnpm latency` from 148 samples in `proofs/latency-samples.jsonl`.
+Generated 2026-12-11T20:07:35.180Z by `pnpm latency` from 178 samples in `proofs/latency-samples.jsonl`.
 "Click → result" = encrypt input (if any) + send tx + wait for 1 confirmation + user-decrypt the result via the relayer.
 Measured from a script runner, not a browser: browser WASM encryption may add ~1 s.
+
+## One player at a time (`LATENCY_RUN`)
+
+| Action | samples | p50 | p95 | median encrypt | median tx | median decrypt |
+|---|---|---|---|---|---|---|
+| quick | 30 | 36.6 s | 44.9 s | 12.9 s | 13.8 s | 9.3 s |
+| ALL user actions | 30 | 36.6 s | 44.9 s | 12.9 s | 13.8 s | 9.3 s |
 
 ## `sepolia:e2e`: up to 10 players acting at the same time
 

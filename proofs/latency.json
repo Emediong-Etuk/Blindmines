@@ -1,7 +1,25 @@
 {
-  "generatedAt": "2026-12-11T18:35:56.035Z",
+  "generatedAt": "2026-12-11T20:07:35.180Z",
   "network": "sepolia",
-  "samples": 148,
+  "samples": 178,
+  "solo": {
+    "quick": {
+      "samples": 30,
+      "p50Ms": 36557.5,
+      "p95Ms": 44940.1,
+      "medianEncryptMs": 12872,
+      "medianTxMs": 13842,
+      "medianDecryptMs": 9298
+    },
+    "ALL user actions": {
+      "samples": 30,
+      "p50Ms": 36557.5,
+      "p95Ms": 44940.1,
+      "medianEncryptMs": 12872,
+      "medianTxMs": 13842,
+      "medianDecryptMs": 9298
+    }
+  },
   "concurrent": {
     "play": {
       "samples": 38,

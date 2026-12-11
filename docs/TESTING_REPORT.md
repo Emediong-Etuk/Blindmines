@@ -129,7 +129,19 @@ accepted. Sepolia gas is higher than the mock's because the FHEVM executor and A
 
 ## 5. Latency
 
-**Sepolia: PENDING** (`pnpm latency` over `sepolia:e2e` samples).
+**Sepolia**, from `proofs/latency.md` (`pnpm latency`, 178 samples in `proofs/latency-samples.jsonl`). "Click →
+result" = encrypt the stake + send the transaction + 1 confirmation + user-decrypt the result through the relayer,
+measured from a script runner.
+
+| Condition | Action | Samples | p50 | p95 | Median encrypt | Median tx | Median decrypt |
+|---|---|---:|---:|---:|---:|---:|---:|
+| One player (`LATENCY_RUN=30`) | Quick round | 30 | **36.6 s** | **44.9 s** | 12.9 s | 13.8 s | 9.3 s |
+| Up to 10 players at once (`sepolia:e2e`) | Quick round | 35 | 68.8 s | 121.0 s | 22.8 s | 24.4 s | 13.0 s |
+| Up to 10 players at once | `reveal` | 50 | 36.7 s | 69.1 s | — | 23.8 s | 13.1 s |
+| Up to 10 players at once | all user actions | 148 | 48.2 s | 97.1 s | — | 23.9 s | 11.8 s |
+
+Under load, both the encryption (the relayer's input-proof service) and inclusion slow down: median encrypt goes
+from 12.9 s to 22.8 s and median tx from 13.8 s to 24.4 s.
 
 The **MOCK** numbers in `proofs/local/latency.md` (125 samples, p50 0.1 s, p95 0.4 s) only show that the timing
 pipeline works. There is no real relayer or block time behind them, so they are not quoted anywhere else.
