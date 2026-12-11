@@ -2,7 +2,7 @@ import { parseEther } from "viem";
 import { killSwitch, serverEnv } from "@/server/env";
 import { err, json, log, OnboardBody, readJson } from "@/server/http";
 import { clientIp, LimitsUnavailable, limiters, releaseBudget, reserveBudget } from "@/server/limits";
-import { grant } from "@/server/sponsor";
+import { grant, GrantError } from "@/server/sponsor";
 import { verifyTurnstile } from "@/server/turnstile";
 
 export const runtime = "nodejs";
@@ -23,7 +23,8 @@ export async function POST(req: Request) {
   const ip = clientIp(req);
   try {
     if (!(await verifyTurnstile(body.turnstileToken, ip, "lab"))) return err(403, "Human check failed.");
-    const [i, a] = await Promise.all([limiters.labPerIp().limit(ip), limiters.onboardPerAddress().limit(`lab:${body.address}`)]);
+    const perLabWallet = limiters.onboardPerAddress();
+    const [i, a] = await Promise.all([limiters.labPerIp().limit(ip), perLabWallet.limit(`lab:${body.address}`)]);
     if (!i.success) return err(429, "You ran the live attack 3 times today. The recorded replay is below.");
     if (!a.success) return err(429, "This lab wallet was already funded.");
     if (!(await reserveBudget("eth", LAB_ETH, parseEther(serverEnv().ONBOARD_DAILY_ETH_BUDGET)))) return err(503, "Today's budget is used up.");
@@ -32,9 +33,14 @@ export async function POST(req: Request) {
       log("lab.ok", { address: body.address, txs });
       return json({ ok: true, txs });
     } catch (e) {
-      await releaseBudget("eth", LAB_ETH);
-      log("lab.fail", { error: (e as Error).message.slice(0, 200) });
-      return err(502, "Funding failed. Please retry.");
+      const sent = e instanceof GrantError ? e.sent : {};
+      log("lab.fail", { sent, error: (e as Error).message.slice(0, 200) });
+      if (e instanceof GrantError && e.nothingSent) {
+        await releaseBudget("eth", LAB_ETH);
+        await perLabWallet.resetUsedTokens(`lab:${body.address}`);
+        return err(502, "Funding failed. Please retry.");
+      }
+      return err(502, "Funding was only partly sent. Start a new live run.", { txs: sent });
     }
   } catch (e) {
     if (e instanceof LimitsUnavailable) return err(503, "The live lab is not configured on this deployment.");

@@ -25,11 +25,32 @@ export function sponsor() {
 
 export const ethGrant = () => parseEther(serverEnv().GUEST_ETH_GRANT);
 
+/** A failed grant. `sent` lists the transactions that already went out: if it is non-empty, value was spent. */
+export class GrantError extends Error {
+  constructor(
+    message: string,
+    readonly sent: Record<string, Hex>,
+  ) {
+    super(message);
+  }
+  get nothingSent() {
+    return Object.keys(this.sent).length === 0;
+  }
+}
+
 /** Send ETH, then mint USDTMock to the sponsor and wrap it directly to the guest (zero guest transactions). */
 export async function grant(to: Address, opts: { eth: bigint; cusdtUnits: bigint }) {
+  const hashes: Record<string, Hex> = {};
+  try {
+    return await sendGrant(to, opts, hashes);
+  } catch (e) {
+    throw new GrantError((e as Error).message, { ...hashes });
+  }
+}
+
+async function sendGrant(to: Address, opts: { eth: bigint; cusdtUnits: bigint }, hashes: Record<string, Hex>) {
   const { pc, wc, account } = sponsor();
   return withLock("sponsor", async () => {
-    const hashes: Record<string, Hex> = {};
     let nonce = await pc.getTransactionCount({ address: account.address, blockTag: "pending" });
     if (opts.eth > 0n) {
       hashes.eth = await wc.sendTransaction({ to, value: opts.eth, nonce: nonce++ });

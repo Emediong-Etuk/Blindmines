@@ -7,7 +7,11 @@ import { isProd, serverEnv } from "./env";
  * Rate limits and budgets backed by Upstash Redis. Production fails CLOSED without Redis.
  * Local dev without Redis uses an in-memory store (single process only).
  */
-type Limiter = { limit: (key: string) => Promise<{ success: boolean; reset: number }> };
+type Limiter = {
+  limit: (key: string) => Promise<{ success: boolean; reset: number }>;
+  /** Give a key its full allowance back (used when a grant failed, so the user can retry). */
+  resetUsedTokens: (key: string) => Promise<void>;
+};
 
 let redis: Redis | null | undefined;
 export function getRedis(): Redis | null {
@@ -30,6 +34,9 @@ function memLimiter(max: number, windowMs: number, prefix: string): Limiter {
       }
       cur.n += 1;
       return { success: cur.n <= max, reset: cur.reset };
+    },
+    async resetUsedTokens(key) {
+      mem.delete(`${prefix}:${key}`);
     },
   };
 }

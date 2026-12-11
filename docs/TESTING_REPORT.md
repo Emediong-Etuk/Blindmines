@@ -19,7 +19,9 @@ Status as of 2026-12-11 (Day 1–2 of the build).
 | Contracts: randomness, 10,000 boards per level | Hardhat FHEVM mock | 3 | pass | 156 s | same |
 | **Contracts total** | | **71** | **71 pass, 0 fail** | **3 min** | same |
 | Shared rules and audit library (Vitest) | Node | 18 | pass | 0.2 s | `shared/test/*` |
-| Web unit tests (Vitest) | Node | 14 | pass | 0.5 s | `web/test/*` |
+| Web unit tests (Vitest): tiles, errors, relayer proxy, budget | Node | 14 | pass | 0.5 s | `web/test/*` |
+| Load & abuse on `/api/onboard` (Vitest, sponsor mocked): bursts, per-IP cap, daily budget, kill switch, fail-closed, retry | Node | 7 | pass | 0.4 s | `web/test/onboard-abuse.test.ts` |
+| 10 concurrent guest players | Sepolia | — | **PENDING** | — | §9 |
 | Web E2E + axe (Playwright), desktop and Pixel 7 | local production build | 38 | pass | 58 s | `web/e2e/*` |
 | ACL guard: no `FHE.allow*` on a board handle | static | 1 | pass | — | `contracts/scripts/check-no-board-allow.mjs` |
 | Slither 0.11.3 | static | 74 results | 0 High (dispositions in §7) | — | `proofs/slither.txt` |
@@ -158,8 +160,9 @@ Latest run: 215 files, 0 hits.
 | 7 | Coverage run (50 boards) | With few boards, a CALM tile with zero mines gave a divide-by-zero correlation (NaN), and the test failed. | Skip zero-variance tile pairs, and require all 24 pairs to be defined at ≥ 1,000 boards. |
 | 8 | Sponsor code review | The exported `MockUSDT` ABI lacked `allowance`, so the sponsor's "approve only if needed" check would have failed at runtime. | Added it to `export-abi.mjs` and regenerated the ABI. |
 | 9 | axe on mobile (`/how-it-works`) | Wide tables scroll horizontally on phones but could not be reached by keyboard (`scrollable-region-focusable`, serious). | Each scroll container is a focusable, labelled region. |
-| 10 | ESLint (jsx-a11y) | `aria-pressed` on a `gridcell` (invalid role/attribute pair). | `aria-selected`. |
-| 11 | Slither | Slither refused Hardhat's artifacts (see §7). | Wrapper script that compiles the files on disk with the same settings. |
+| 10 | Abuse tests (`onboard-abuse.test.ts`) | When a grant failed, the route said "retry in a minute" but had already used up the address's one grant for 24 h. A retry after a partly sent grant would also have sent ETH twice. | `grant` reports what it already sent. If nothing went out, the budget and the address slot are released, so the retry works. If something went out, nothing is released and the response lists the tx hashes. The same rule applies to top-up and lab. A mutation check confirmed the test fails without the fix. |
+| 11 | ESLint (jsx-a11y) | `aria-pressed` on a `gridcell` (invalid role/attribute pair). | `aria-selected`. |
+| 12 | Slither | Slither refused Hardhat's artifacts (see §7). | Wrapper script that compiles the files on disk with the same settings. |
 
 ## 9. Known limitations
 
