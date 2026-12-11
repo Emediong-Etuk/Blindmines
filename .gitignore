@@ -1,0 +1,35 @@
+# deps / builds
+node_modules
+.next
+out
+dist
+build
+artifacts
+cache
+types
+fhevmTemp
+coverage
+coverage.json
+.coverage_artifacts
+.coverage_cache
+.coverage_contracts
+tmp
+*.tsbuildinfo
+next-env.d.ts
+
+# hardhat-deploy: keep sepolia records, ignore local
+contracts/deployments/*
+!contracts/deployments/sepolia
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# misc
+*.log
+.DS_Store
+.vercel
+playwright-report
+test-results

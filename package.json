@@ -1,0 +1,23 @@
+{
+  "name": "blind-mines",
+  "private": true,
+  "description": "Blind Mines: a confidential Mines game on the Zama Protocol (FHEVM), Ethereum Sepolia.",
+  "license": "BSD-3-Clause-Clear",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "compile": "pnpm --filter ./contracts compile",
+    "test": "pnpm --filter ./contracts test",
+    "coverage": "pnpm --filter ./contracts coverage",
+    "deploy:sepolia": "pnpm --filter ./contracts deploy:sepolia",
+    "verify": "pnpm --filter ./contracts verify:rounds",
+    "exploit": "pnpm --filter ./contracts exploit",
+    "stats": "pnpm --filter ./contracts stats",
+    "latency": "pnpm --filter ./contracts latency",
+    "hcu": "pnpm --filter ./contracts hcu",
+    "sepolia:e2e": "pnpm --filter ./contracts sepolia:e2e",
+    "keeper": "pnpm --filter ./keeper start",
+    "dev": "pnpm --filter ./web dev",
+    "build": "pnpm --filter ./web build"
+  }
+}
