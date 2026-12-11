@@ -258,3 +258,24 @@ Latest run: 215 files, 0 hits.
 - Without Upstash Redis, local development uses an in-memory rate limiter. Production refuses to serve the sponsor
   endpoints without Redis (unit-tested: the relayer proxy returns 503).
 - The cUSDT used here is Zama's test token with no value. Real-money wagering would need gaming licences.
+
+## 10. Lighthouse
+
+From `proofs/lighthouse.md` (`web/scripts/lighthouse.mjs`, Lighthouse 12.8.2, local production build, median of 3
+runs; mobile uses Lighthouse's simulated slow 4G and 4× CPU slowdown).
+
+| Page | Mobile perf | Desktop perf | Accessibility | Best practices | SEO |
+|---|---:|---:|---:|---:|---:|
+| `/` (landing) | **91** | **100** | 100 | 100 | 100 |
+| `/play` | 90 | 100 | 100 | 100 | 100 |
+| `/verify` | 73 | 90 | 100 | 96 (mobile) / 100 | 100 |
+| `/lab` | 84 | 100 | 100 | 100 | 100 |
+| `/how-it-works` | 89 | 100 | 100 | 100 | 100 |
+| `/videos` | 95 | 100 | 100 | 100 | 100 |
+
+`/verify` is the slowest on mobile because it does the audit in the browser: it reads every round's events from
+Sepolia and recomputes all checks, then renders the whole table (144 rows today). One of its three mobile runs scored
+96 on best practices; a separate browser probe of the same page logged no console errors or failed requests, so we
+take it as a transient RPC error during that run. Before the lazy-loading change (§8 #33) the landing page scored
+67 on mobile.
+

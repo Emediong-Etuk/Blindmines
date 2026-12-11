@@ -1,0 +1,319 @@
+{
+  "generatedAt": "2026-12-11T19:48:05.734Z",
+  "base": "http://localhost:3100",
+  "runs": 3,
+  "results": [
+    {
+      "page": "/",
+      "form": "mobile",
+      "median": {
+        "scores": {
+          "performance": 91,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 1671.6252,
+          "LCP": 2930.4168,
+          "TBT": 194,
+          "CLS": 0.0009722185710699998,
+          "SI": 1671.6252
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        90,
+        91,
+        91
+      ]
+    },
+    {
+      "page": "/",
+      "form": "desktop",
+      "median": {
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 373.5018,
+          "LCP": 657.0012,
+          "TBT": 0,
+          "CLS": 0.002596104450329987,
+          "SI": 417.1906308717431
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "page": "/play",
+      "form": "mobile",
+      "median": {
+        "scores": {
+          "performance": 90,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 1659.3561,
+          "LCP": 2755.2374,
+          "TBT": 261,
+          "CLS": 0,
+          "SI": 1659.3561
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        90,
+        90,
+        91
+      ]
+    },
+    {
+      "page": "/play",
+      "form": "desktop",
+      "median": {
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 380.21580000000006,
+          "LCP": 658.4772,
+          "TBT": 6.5,
+          "CLS": 0,
+          "SI": 380.21580000000006
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "page": "/verify",
+      "form": "mobile",
+      "median": {
+        "scores": {
+          "performance": 73,
+          "accessibility": 100,
+          "best-practices": 96,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 1665.2476499999998,
+          "LCP": 3687.4953,
+          "TBT": 293.49999999999955,
+          "CLS": 0.001278017550576696,
+          "SI": 24356.525470000066
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        70,
+        73,
+        80
+      ]
+    },
+    {
+      "page": "/verify",
+      "form": "desktop",
+      "median": {
+        "scores": {
+          "performance": 90,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 371.7558,
+          "LCP": 705.6744000000001,
+          "TBT": 0,
+          "CLS": 0.0006611167556511807,
+          "SI": 9964.275019999866
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        90,
+        90,
+        100
+      ]
+    },
+    {
+      "page": "/lab",
+      "form": "mobile",
+      "median": {
+        "scores": {
+          "performance": 84,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 1660.7829,
+          "LCP": 3526.9715000000006,
+          "TBT": 298,
+          "CLS": 0,
+          "SI": 1660.7829
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        83,
+        84,
+        84
+      ]
+    },
+    {
+      "page": "/lab",
+      "form": "desktop",
+      "median": {
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 371.80905,
+          "LCP": 699.68175,
+          "TBT": 0,
+          "CLS": 0.0389551466117986,
+          "SI": 371.80905
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "page": "/how-it-works",
+      "form": "mobile",
+      "median": {
+        "scores": {
+          "performance": 89,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 2256.74475,
+          "LCP": 3346.4965,
+          "TBT": 74,
+          "CLS": 0,
+          "SI": 2256.74475
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        88,
+        89,
+        89
+      ]
+    },
+    {
+      "page": "/how-it-works",
+      "form": "desktop",
+      "median": {
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 489.4824,
+          "LCP": 698.3216,
+          "TBT": 12,
+          "CLS": 0,
+          "SI": 489.4824
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "page": "/videos",
+      "form": "mobile",
+      "median": {
+        "scores": {
+          "performance": 95,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 1666.95885,
+          "LCP": 2758.3059000000003,
+          "TBT": 54,
+          "CLS": 0,
+          "SI": 1666.95885
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        93,
+        95,
+        97
+      ]
+    },
+    {
+      "page": "/videos",
+      "form": "desktop",
+      "median": {
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "FCP": 367.7631,
+          "LCP": 653.1754,
+          "TBT": 0,
+          "CLS": 0,
+          "SI": 367.7631
+        },
+        "lighthouseVersion": "12.8.2",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "performance": [
+        100,
+        100,
+        100
+      ]
+    }
+  ]
+}

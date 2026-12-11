@@ -154,6 +154,7 @@ Threats and mitigations: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 | Web unit tests (Vitest) | 21 passing, including onboarding abuse (bursts, per-IP caps, daily budget, kill switch, retries) |
 | Browser (Playwright + axe, desktop + Pixel 7) | 38 passing, WCAG 2.1 AA (no serious/critical violations) |
 | Slither | 0 high; every finding explained ([`slither.txt`](proofs/slither.txt)) |
+| Lighthouse (median of 3) | Landing **91** mobile / **100** desktop Performance; 100 Accessibility, Best practices and SEO ([`lighthouse.md`](proofs/lighthouse.md)) |
 
 Full report: [`docs/TESTING_REPORT.md`](docs/TESTING_REPORT.md).
 
