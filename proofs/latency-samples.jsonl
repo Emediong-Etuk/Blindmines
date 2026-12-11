@@ -147,3 +147,4 @@
 {"ts":"2026-12-11T15:24:18.332Z","network":"sepolia","action":"reveal","level":0,"tiles":1,"encryptMs":0,"txMs":6504,"decryptMs":3169,"totalMs":9673,"txHash":"0x4dd11cf35ec188366c8f14d4f30c9c318ab16988c57876fbe7925ca104350a42"}
 {"ts":"2026-12-11T15:24:32.646Z","network":"sepolia","action":"settle:cashout","level":0,"tiles":0,"encryptMs":0,"txMs":8715,"decryptMs":5599,"totalMs":14314,"txHash":"0x77b04063644d8bb805b0529c416f79e20d14deda907e60eae286e09ba517f3db"}
 {"ts":"2026-12-11T19:49:58.139Z","network":"sepolia","mode":"solo","action":"quick","level":0,"tiles":1,"encryptMs":13825,"txMs":21415,"decryptMs":8896,"totalMs":44136,"txHash":"0x4db2574f159ad0faf63a94d6ee8f7698a067dc24a79af4a0aa5af881f725284e"}
+{"ts":"2026-12-11T19:50:34.746Z","network":"sepolia","mode":"solo","action":"quick","level":1,"tiles":1,"encryptMs":13060,"txMs":14250,"decryptMs":9296,"totalMs":36606,"txHash":"0x10110dec709028eb3cb101ea19995e3acbbc034f45f79536803532c31f5e7ee9"}
