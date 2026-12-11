@@ -49,6 +49,7 @@ export const TOKEN_ABI = [
 export const USDT_ABI = [
   "function mint(address to, uint256 amount)",
   "function approve(address spender, uint256 amount) returns (bool)",
+  "function allowance(address owner, address spender) view returns (uint256)",
   "function balanceOf(address) view returns (uint256)",
 ];
 export const ACL_ABI = [
@@ -289,7 +290,14 @@ export async function mintAndWrap(ctx: Ctx, payer: HardhatEthersSigner, to: stri
   while (left > 0n) {
     const a = left > chunk ? chunk : left;
     await sendLogged("usdt.mint", "USDT", () => (ctx.usdt.connect(payer) as Contract).mint(payer.address, a));
-    await sendLogged("usdt.approve", "USDT", () => (ctx.usdt.connect(payer) as Contract).approve(ctx.tokenAddr, a));
+    // USDT-style approve: a non-zero allowance must be reset to 0 before it can be changed.
+    // An earlier run that stopped between approve and wrap leaves one behind.
+    const current: bigint = await retryStale(() => ctx.usdt.allowance(payer.address, ctx.tokenAddr, fresh()));
+    if (current !== a) {
+      if (current !== 0n)
+        await sendLogged("usdt.approve(reset)", "USDT", () => (ctx.usdt.connect(payer) as Contract).approve(ctx.tokenAddr, 0));
+      await sendLogged("usdt.approve", "USDT", () => (ctx.usdt.connect(payer) as Contract).approve(ctx.tokenAddr, a));
+    }
     await sendLogged("cusdt.wrap", "cUSDT", () => (ctx.token.connect(payer) as Contract).wrap(to, a));
     left -= a;
   }
