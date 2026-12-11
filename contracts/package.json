@@ -74,7 +74,8 @@
     "check:acl": "node scripts/check-no-board-allow.mjs",
     "export-abi": "node scripts/export-abi.mjs",
     "postcompile": "node scripts/export-abi.mjs",
-    "handover": "hardhat run scripts/handover.ts --network sepolia"
+    "handover": "hardhat run scripts/handover.ts --network sepolia",
+    "sweep": "hardhat run scripts/sweep-eth.ts --network sepolia"
   },
   "private": true
 }

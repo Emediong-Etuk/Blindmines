@@ -29,7 +29,7 @@ PRESENT_PACE=1800 pnpm --filter web present https://YOUR-SITE
 | NaiveMines: attacker wins / net | 9 wins / +197.999572 cUSDT | same, `naiveWins`, `naiveAttackerNet` |
 | BlindMines: attacker wins / net | 8 "wins" / **0** | same, `blindWins`, `blindAttackerNet` |
 | Phantom payouts (won, paid 0) | Naive 1 of 1 · Blind 0 | same, `phantomPayouts` |
-| HCU of a Quick play | 4,275,322 global / 1,857,000 depth (limits 20M / 5M) | `proofs/hcu.md` |
+| HCU of a Quick play | 4,275,322–4,387,322 global (≤ 21.9 % of 20M) / 1,857,000 depth (37.1 % of 5M) | `proofs/hcu.md` |
 | Latency p50 / p95 | see `proofs/latency.json` | `pnpm latency` |
 
 ---
@@ -55,7 +55,7 @@ PRESENT_PACE=1800 pnpm --filter web present https://YOUR-SITE
 |---|---|---|---|
 | 0:00–0:20 | `/how-it-works` architecture diagram | "Browser encrypts the stake with the Zama SDK, the relayer passes the input proof, BlindMines runs on Sepolia FHEVM, a keeper publishes and attests boards." | Browser → relayer → BlindMines → keeper |
 | 0:20–0:55 | Code: `play` in `contracts/contracts/MinesCore.sol`, then `_openStake` in `BlindMines.sol` | "Four fixes in the money path, `_openStake`. One: we pull the stake and keep the *transferred* handle, not the requested one; a short balance becomes a zero stake. Two: a stake above the cap becomes zero before anything is multiplied, because FHE math wraps silently. Three: reserve the maximum net win from the free pool in the same transaction; if it isn't covered, the stake is refunded in that transaction. Four: an encrypted error code tells the player why, without leaking it to anyone else." | silent-zero fix · clamp · reservation · encrypted error |
-| 0:55–1:15 | Code: `reveal` | "The board is one encrypted 32-bit word. A reveal is a bitmask AND: one FHE comparison whether you open 1 tile or 10, so the cost is constant." | Measured: Quick play 4,275,322 HCU (limit 20M) |
+| 0:55–1:15 | Code: `reveal` | "The board is one encrypted 32-bit word. A reveal is a bitmask AND: one FHE comparison whether you open 1 tile or 10, so the cost is constant." | Measured: reveal = 140,002 HCU for 1 tile or 10 · Quick play ≤ 4,387,322 (limit 20M) |
 | 1:15–1:35 | Code: `settle` | "Settlement pays from the stake plus the reserved win and returns the rest to the pool. The fuzz test checks after every random action that the game's balance equals pool plus everything still in escrow." | invariant: game balance = pool + Σ (stake + reserved win) |
 | 1:35–2:00 | Code: `publishBoard` / `attestBoard`, then an Etherscan tx | "After settlement, the keeper waits 96 blocks, more than Zama's 95-block guidance for reorgs, then makes the board publicly decryptable and posts the decrypted board with `checkSignatures`, so the KMS proof is verified on-chain." | 96 blocks ≈ 19 min · `FHE.checkSignatures` |
 | 2:00–2:30 | Terminal: `pnpm verify` | "Anyone can re-check every round without a wallet: sealed board, no ACL leaks on live boards, the delay, the KMS proof, the payout." | link to `proofs/verify-*.json` |

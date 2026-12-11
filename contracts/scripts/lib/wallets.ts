@@ -13,7 +13,7 @@ import { Ctx, IS_SEPOLIA, cUSDT, mintAndWrap, myBalance, registerNonceManager, s
 
 export type Actor = HardhatEthersSigner;
 
-function derive(label: string): Wallet {
+export function derive(label: string): Wallet {
   const pk = process.env.DEPLOYER_PK;
   if (!pk) throw new Error("DEPLOYER_PK not set");
   const key = ethers.keccak256(ethers.concat([pk.startsWith("0x") ? pk : `0x${pk}`, ethers.toUtf8Bytes(`blind-mines:${label}`)]));
