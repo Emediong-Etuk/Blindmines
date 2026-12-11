@@ -52,8 +52,36 @@ export const ERROR_TEXT: Record<number, string> = {
 
 // ─────────────────────────────────────────── reads ───────────────────────────────────────────
 
+// ───────────────────────────── read-after-write on a load-balanced RPC ─────────────────────────────
+// The node answering a read can be a block behind the one that mined our transaction, and would then return the
+// pre-transaction state (an empty round, an old balance handle). For 30 s after each receipt we wait for, reads are
+// pinned to that receipt's block and retried while a node lacks it; after that they go back to "latest" (public
+// nodes refuse reads more than 128 blocks back).
+let pinBlock = 0n;
+let pinnedAt = 0;
+const PIN_MS = 30_000;
+function noteReceiptBlock(b: bigint) {
+  if (b >= pinBlock) {
+    pinBlock = b;
+    pinnedAt = Date.now();
+  }
+}
+const LAGGING = /header not found|unknown block|block not found|not (yet )?available|missing trie node|after last accepted/i;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function readFresh<T>(pc: PublicClient, params: any): Promise<T> {
+  for (let i = 0; ; i++) {
+    const pin = pinBlock > 0n && Date.now() - pinnedAt < PIN_MS ? { blockNumber: pinBlock } : {};
+    try {
+      return (await pc.readContract({ ...params, ...pin })) as T;
+    } catch (e) {
+      if (i >= 5 || !LAGGING.test(String((e as Error)?.message ?? e))) throw e;
+      await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
+    }
+  }
+}
+
 export async function readRound(pc: PublicClient, game: Address, id: bigint): Promise<RoundView> {
-  const r = (await pc.readContract({ address: game, abi: GAME_ABI, functionName: "getRound", args: [id] })) as {
+  const r = (await readFresh(pc, { address: game, abi: GAME_ABI, functionName: "getRound", args: [id] })) as {
     player: Address;
     level: number;
     status: number;
@@ -73,16 +101,16 @@ export async function readRound(pc: PublicClient, game: Address, id: bigint): Pr
 }
 
 export async function activeRoundOf(pc: PublicClient, game: Address, who: Address): Promise<bigint> {
-  return (await pc.readContract({ address: game, abi: GAME_ABI, functionName: "activeRound", args: [who] })) as bigint;
+  return await readFresh<bigint>(pc, { address: game, abi: GAME_ABI, functionName: "activeRound", args: [who] });
 }
 
 export async function isOperator(pc: PublicClient, holder: Address, operator: Address): Promise<boolean> {
-  return (await pc.readContract({
+  return await readFresh<boolean>(pc, {
     address: ADDRESSES.cUSDT,
     abi: ERC7984Abi,
     functionName: "isOperator",
     args: [holder, operator],
-  })) as boolean;
+  });
 }
 
 // ─────────────────────────────────────────── writes ──────────────────────────────────────────
@@ -110,6 +138,7 @@ async function send(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hash = await ctx.wc.writeContract(request as any);
     const receipt = await ctx.pc.waitForTransactionReceipt({ hash, pollingInterval: 1_500, timeout: 180_000 });
+    noteReceiptBlock(receipt.blockNumber);
     if (receipt.status !== "success") throw new UserFacingError("The transaction reverted on-chain.");
     return { receipt, hash, ms: performance.now() - t0 };
   } catch (e) {
@@ -220,12 +249,12 @@ export async function decryptRound(ctx: Ctx, r: RoundView, withError = false): P
   if (r.status >= Status.SETTLED && !isZeroHandle(r.payout)) items.push({ handle: r.payout, contract: ctx.game });
   let errHandle: Hex | undefined;
   if (withError) {
-    errHandle = (await ctx.pc.readContract({
+    errHandle = await readFresh<Hex>(ctx.pc, {
       address: ctx.game,
       abi: GAME_ABI,
       functionName: "lastError",
       args: [ctx.account],
-    })) as Hex;
+    });
     if (!isZeroHandle(errHandle)) items.push({ handle: errHandle, contract: ctx.game });
   }
   const v = await userDecrypt(ctx.sdk, items);
@@ -241,12 +270,12 @@ export async function decryptRound(ctx: Ctx, r: RoundView, withError = false): P
 }
 
 export async function decryptBalance(ctx: Ctx): Promise<bigint> {
-  const h = (await ctx.pc.readContract({
+  const h = await readFresh<Hex>(ctx.pc, {
     address: ADDRESSES.cUSDT,
     abi: ERC7984Abi,
     functionName: "confidentialBalanceOf",
     args: [ctx.account],
-  })) as Hex;
+  });
   if (isZeroHandle(h)) return 0n;
   const v = await userDecrypt(ctx.sdk, [{ handle: h, contract: ADDRESSES.cUSDT }]);
   return BigInt(v[h] as bigint);

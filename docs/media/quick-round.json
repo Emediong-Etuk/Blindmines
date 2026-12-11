@@ -1,8 +1,8 @@
 {
-  "recordedAt": "2026-12-11T18:41:37.435Z",
+  "recordedAt": "2026-12-11T18:56:30.030Z",
   "site": "http://localhost:3200",
-  "waitSeconds": 0.8,
+  "waitSeconds": 41.4,
   "speedUp": 10,
-  "gifSeconds": 6.8,
-  "frames": 54
+  "gifSeconds": 9.5,
+  "frames": 76
 }

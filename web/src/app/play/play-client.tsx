@@ -74,10 +74,12 @@ export function PlayClient() {
   useEffect(() => defer(() => setPrefs(loadPrefs())), []);
   useEffect(() => localStorage.setItem("bm:prefs", JSON.stringify(prefs)), [prefs]);
 
-  const kMax = LEVELS[round?.level ?? prefs.level].kMax;
-  const level = round?.level ?? prefs.level;
-  const clicks = round?.clicks ?? 0;
   const active = round?.status === Status.ACTIVE;
+  // Level, clicks and the multiplier ladder follow the active round; once it is over they describe the next round
+  // (a finished round showed its last multiplier after a mine hit, which read like a win). Its outcome has its own card.
+  const level = active ? round.level : prefs.level;
+  const kMax = LEVELS[level].kMax;
+  const clicks = active ? round.clicks : 0;
   const dead = active && priv.alive === false;
 
   let stakeUnits = 0n;

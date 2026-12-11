@@ -22,7 +22,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bm-gif-"));
 
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
-const ctx = await browser.newContext({ viewport: { width: 1100, height: 760 } });
+const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
 const page = await ctx.newPage();
 const t0 = Date.now();
 const at = () => (Date.now() - t0) / 1000;
@@ -43,14 +43,16 @@ await page.goto(`${BASE}/play`);
 await page.locator("[data-tour=play-guest]").first().click();
 await page.getByText("Encrypted balance").waitFor({ timeout: TX });
 await page.getByText("Finishing setup…").waitFor({ state: "hidden", timeout: TX });
+if (await page.getByText("Funding the guest wallet failed").isVisible()) throw new Error("guest funding failed (rate limit or sponsor balance)");
 await page.getByRole("radio", { name: "Quick (1 tx)" }).click();
+await page.getByRole("button", { name: /^CALM/ }).click(); // 1/8 mines: a 2-tile round survives 77 % of the time
 await page.waitForTimeout(1500);
 
 // 2. Pick 3 tiles and play (normal speed).
 recording = true;
 const rec = recorder();
 const tStart = at();
-for (const n of [7, 13, 19]) {
+for (const n of [7, 13]) {
   await page.getByRole("button", { name: new RegExp(`^Tile ${n} \\(`) }).click();
   await page.waitForTimeout(500);
 }
@@ -67,7 +69,10 @@ await page.evaluate((speed) => {
   document.body.appendChild(b);
 }, SPEED);
 every = (1000 / FPS) * SPEED;
+// Wait for the round to start (approval / encrypting / sealing), then for the button to come back.
+await page.getByRole("button", { name: /^Approving|^Encrypting|^Sealing/ }).waitFor({ timeout: 30_000 });
 await page.getByRole("button", { name: /^Pick tiles, then play|^Play \d tiles? ·/ }).waitFor({ timeout: TX });
+if (/HTTP request failed|reverted|unknown account/i.test(await page.locator("body").innerText())) throw new Error("the round failed; not writing a GIF");
 await page.waitForTimeout(800);
 every = 1000 / FPS;
 await page.evaluate(() => document.getElementById("bm-gif-banner")?.remove());
@@ -81,7 +86,7 @@ await ctx.close();
 await browser.close();
 
 const gif = path.join(OUT, "quick-round.gif");
-const filter = "scale=800:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer";
+const filter = "scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=64:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle";
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(tmp, "f%05d.jpg"), "-filter_complex", filter, gif]);
 fs.rmSync(tmp, { recursive: true, force: true });
 const timings = { recordedAt: new Date().toISOString(), site: BASE, waitSeconds: +(tResult - tClick).toFixed(1), speedUp: SPEED, gifSeconds: +(frame / FPS).toFixed(1), frames: frame };
