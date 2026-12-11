@@ -73,7 +73,8 @@
     "probe:token": "hardhat run scripts/probe-token.ts --network sepolia",
     "check:acl": "node scripts/check-no-board-allow.mjs",
     "export-abi": "node scripts/export-abi.mjs",
-    "postcompile": "node scripts/export-abi.mjs"
+    "postcompile": "node scripts/export-abi.mjs",
+    "handover": "hardhat run scripts/handover.ts --network sepolia"
   },
   "private": true
 }
