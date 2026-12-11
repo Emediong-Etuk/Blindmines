@@ -26,7 +26,8 @@ Status as of 2026-12-11 (Day 1–2 of the build).
 | ACL guard: no `FHE.allow*` on a board handle | static | 1 | pass | — | `contracts/scripts/check-no-board-allow.mjs` |
 | Slither 0.11.3 | static | 74 results | 0 High (dispositions in §7) | — | `proofs/slither.txt` |
 | solhint | static | — | 0 errors, 97 warnings | — | `pnpm lint:sol` |
-| Sepolia integration (`sepolia:e2e`, exploit, verify, stats, latency) | Sepolia | — | **PENDING** | — | §9 |
+| Exploit replay (Naive vs Blind) | Sepolia | 20 + 20 unfunded bets, 2 honest winners, 1 uncovered bet | done | ~55 min | §3 |
+| Sepolia integration (`sepolia:e2e`, verify, stats, latency) | Sepolia | — | **PENDING** | — | §9 |
 
 CI (`.github/workflows/ci.yml`) runs the ACL guard, solhint, compile, the contract tests (2,000 random boards per level
 to keep CI short), Slither, the shared and web unit tests, typecheck, lint, the production build, the client-bundle
@@ -50,22 +51,43 @@ The four uncovered `NaiveMines` branches are the revert sides of the `onlyOwner`
 
 ## 3. Thesis results: the ERC-7984 silent-zero exploit, Naive vs Blind
 
-**Sepolia: PENDING** (the exploit script only targets our two contracts from `proofs/deployments.json`).
+**Sepolia**, from `proofs/exploit-results.json` and `proofs/exploit-loot-total.json` (`pnpm exploit`, targeting only
+the two contracts in `proofs/deployments.json`; every transaction is in `proofs/sepolia-runs.jsonl`).
 
-**MOCK** dry run on localhost (`proofs/local/exploit-results.json`). The attacker wallet holds 0.000001 cUSDT and
-requests 100 cUSDT per round, 20 rounds on each game:
+The attacker wallet holds **0.000001 cUSDT** and requests 100 cUSDT per bet (WILD, one tile, Quick round). After each
+win it forwards everything above 1 unit to a separate loot wallet, so every bet is genuinely unfunded.
 
-| | NaiveMines | BlindMines |
+| Final run, 20 unfunded bets per game | NaiveMines | BlindMines |
 |---|---:|---:|
-| "Wins" | 10 | 3 |
-| Attacker net (cUSDT) | **+1,979.99572** | **0** |
-| Won rounds paid 0 because the pool was empty ("phantom payout") | 1 of 1 | 0 silent payouts |
+| Rounds that "won" | 9 | 8 |
+| Wins actually paid to the attacker | 1 (197.999572 cUSDT) | **0** |
+| Wins promised but paid 0 because the pool was already drained ("phantom") | 8 | 0 |
+| Attacker net, this run | +197.999572 | **0** |
 
-- Uncovered bet on BlindMines (free pool 500, 10 cUSDT on CLASSIC needs 977.77 reserved): accepted stake 0, balance
-  change 0 in the same transaction, `lastError = 3`.
-- The contract tests reproduce both Naive exploits and show Blind's defences: unfunded bet (stake 0, payout 0,
-  `lastError = 1`), over-cap bet (refunded, `lastError = 2`, no overflow; the unclamped harness wraps), uncovered bet
-  (refunded, `lastError = 3`), and an exact `(stake × m) >> 16` payout.
+**Cumulative attacker loot on NaiveMines: 1,979.99572 cUSDT** from 10 paid wins of 197.999572 each, which is
+essentially Naive's whole 2,000 cUSDT pool. This total is the loot wallet's balance, read by user decryption, over all
+exploit runs with the same wallets. Two earlier runs were stopped part-way: one by a stale RPC read (fixed, see §8 #13),
+one by a 30-minute job limit. That is why the final run found the pool almost empty, and why most of its Naive "wins"
+were phantoms.
+
+Part B, honest players after the drain (owner sweeps Naive's remaining real balance first):
+
+| Honest player, 10 cUSDT bet, wins at 3.96× | NaiveMines | BlindMines |
+|---|---:|---:|
+| Promised payout | 39.599914 | 39.599914 |
+| Balance change | **−10** (stake taken, payout silently 0) | **+29.599914** (paid in full) |
+| Transaction | [round 46](https://sepolia.etherscan.io/tx/0x7b3359108bf7f5f610a977646df8bf71e400d84c5654a0cc238cf929057ad81a) | [round 49](https://sepolia.etherscan.io/tx/0x27bc23bf21fb552d7f82111a95b99a06f56bd473a98ee78534f7eb8b9180303b) |
+
+- **Uncovered bet on BlindMines** ([tx](https://sepolia.etherscan.io/tx/0xebe536227df2ab30788fb2881ae9fd033106ffdeeeae336b448723c1da410ef4)):
+  free pool temporarily 500 cUSDT, 10 cUSDT on CLASSIC needs 977.77 reserved. Accepted stake 0, balance change 0 in
+  the same transaction, `lastError = 3`. The pool was restored afterwards (4,999,990.400086 cUSDT after all runs,
+  read via `scripts/pool-status.ts`: 5,000,000 minus 9.599914 net paid to real winners).
+- **A third naive failure:** after the drain, NaiveMines' own pool bookkeeping reads **18,446,741,876,593 cUSDT**.
+  Its unchecked `FHE.sub` went below zero and wrapped around to near 2⁶⁴. Blind Mines never subtracts more than it
+  reserved (escrow invariant, §1 fuzz test).
+
+**MOCK** dry run on localhost (`proofs/local/exploit-results.json`) for comparison: Naive attacker net +1,979.99572
+(10 wins of 20), Blind 0. That is the same per-win payout and the same total as Sepolia.
 
 ## 4. HCU and gas
 
@@ -163,6 +185,9 @@ Latest run: 215 files, 0 hits.
 | 10 | Abuse tests (`onboard-abuse.test.ts`) | When a grant failed, the route said "retry in a minute" but had already used up the address's one grant for 24 h. A retry after a partly sent grant would also have sent ETH twice. | `grant` reports what it already sent. If nothing went out, the budget and the address slot are released, so the retry works. If something went out, nothing is released and the response lists the tx hashes. The same rule applies to top-up and lab. A mutation check confirmed the test fails without the fix. |
 | 11 | ESLint (jsx-a11y) | `aria-pressed` on a `gridcell` (invalid role/attribute pair). | `aria-selected`. |
 | 12 | Slither | Slither refused Hardhat's artifacts (see §7). | Wrapper script that compiles the files on disk with the same settings. |
+| 13 | First Sepolia exploit run | The relayer SDK checks ACL permissions on our RPC, which is load-balanced. A node a block behind the one that mined our transaction made a decrypt fail. Worse, the same lag could serve the pre-transaction balance handle and make a payout look like 0, which would silently fake the thesis result. | Reads that follow our own transactions are pinned to the block of the latest receipt (`fresh()`), and stale-node errors are retried (`retryStale()`). |
+| 14 | Same investigation | `contracts/scripts/` was missing from `tsconfig.json`, so the proof scripts were never type-checked. | Included; `tsc --noEmit` is clean and runs in CI. |
+| 15 | axe against the live contracts | With contracts configured, the board rendered `gridcell` tiles without `row` parents (critical). | The board is a labelled group of toggle buttons (`aria-pressed`, row and column in each label). |
 
 ## 9. Known limitations
 
