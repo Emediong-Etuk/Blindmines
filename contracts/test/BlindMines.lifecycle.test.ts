@@ -3,6 +3,8 @@ import { mine, time } from "@nomicfoundation/hardhat-network-helpers";
 import { expect } from "chai";
 import { ethers, fhevm } from "hardhat";
 
+import type { FunctionFragment } from "ethers";
+
 import type { BlindMines, ReentrantToken } from "../types";
 import {
   BOARD_MASK,
@@ -383,8 +385,8 @@ describe("BlindMines — lifecycle, access control, confidentiality", function (
       // There is no function taking a `from` address. The ABI is the proof:
       const fnsWithAddressArg = game.interface.fragments
         .filter((f) => f.type === "function")
-        .filter((f) => (f as ethers.FunctionFragment).inputs.some((i) => i.type === "address"))
-        .map((f) => (f as ethers.FunctionFragment).name)
+        .filter((f) => (f as FunctionFragment).inputs.some((i) => i.type === "address"))
+        .map((f) => (f as FunctionFragment).name)
         .sort();
       expect(fnsWithAddressArg).to.deep.eq(["activeRound", "lastError", "transferOwnership"]);
     });

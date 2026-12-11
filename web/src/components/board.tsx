@@ -102,7 +102,7 @@ export function Board({
       className={`relative mx-auto grid aspect-square w-full grid-cols-5 gap-1.5 rounded-2xl border hairline bg-surface p-2 sm:gap-2 sm:p-3 ${
         compact ? "max-w-[220px]" : "max-w-[460px]"
       }`}
-      role="grid"
+      role="group"
       aria-label="Mines board, 5 by 5"
     >
       <CipherNoise />
@@ -113,9 +113,8 @@ export function Board({
           <motion.button
             key={i}
             type="button"
-            role="gridcell"
-            aria-label={`Tile ${i + 1}: ${LABEL[s]}`}
-            aria-selected={s === "selected"}
+            aria-label={`Tile ${i + 1} (row ${Math.floor(i / 5) + 1}, column ${(i % 5) + 1}): ${LABEL[s]}`}
+            aria-pressed={interactive ? s === "selected" : undefined}
             disabled={!interactive}
             onClick={() => interactive && onToggle?.(i)}
             initial={false}

@@ -2,6 +2,7 @@ import { FhevmType } from "@fhevm/hardhat-plugin";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { mine, time } from "@nomicfoundation/hardhat-network-helpers";
 import { ethers, fhevm } from "hardhat";
+import type { ContractTransactionReceipt } from "ethers";
 
 import type { BlindMines, MockConfidentialUSDT, MockUSDT, NaiveMines } from "../types";
 
@@ -217,7 +218,13 @@ export async function boardOf(g: BlindMines | NaiveMines, roundId: bigint) {
   return peek32(r.board);
 }
 
-export async function publishAndAttest(g: BlindMines | NaiveMines, roundId: bigint, caller: HardhatEthersSigner) {
+export type PublicDecryptResult = Awaited<ReturnType<typeof fhevm.publicDecrypt>>;
+
+export async function publishAndAttest(
+  g: BlindMines | NaiveMines,
+  roundId: bigint,
+  caller: HardhatEthersSigner,
+): Promise<{ res: PublicDecryptResult; rc: ContractTransactionReceipt }> {
   await mine(Number(await g.REVEAL_DELAY_BLOCKS()) + 1);
   await (await g.connect(caller).publishBoard(roundId)).wait();
   const r = await g.getRound(roundId);
