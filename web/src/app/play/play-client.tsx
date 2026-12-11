@@ -313,6 +313,14 @@ export function PlayClient() {
             {acc.mode === "guest" && <Steps />}
           </div>
         )}
+        {acc.mode === "guest" && acc.steps.funding === "error" && (
+          <div className="card p-4 text-sm">
+            <p className="text-muted">Funding the guest wallet failed. Try again:</p>
+            <div className="mt-3">
+              <StartButtons />
+            </div>
+          </div>
+        )}
 
         {!active && (
           <>
@@ -434,7 +442,7 @@ export function PlayClient() {
               </button>
             </div>
           )}
-          {!acc.ready && acc.mode && <p className="mt-2 text-xs text-muted">Finishing setup…</p>}
+          {!acc.ready && acc.mode && acc.steps.funding !== "error" && <p className="mt-2 text-xs text-muted">Finishing setup…</p>}
           {operatorOk && acc.mode === "wallet" && (
             <button
               type="button"

@@ -84,7 +84,9 @@ async function sendGrant(to: Address, opts: { eth: bigint; cusdtUnits: bigint },
         functionName: "wrap",
         args: [to, opts.cusdtUnits],
         nonce: nonce++,
-        gas: 600_000n,
+        // Fixed because the approve just before it is not mined yet, so estimation would fail. Measured on Sepolia:
+        // wrap uses 817,108–937,149 gas (proofs/sepolia-runs.jsonl, 32 wraps); 600k ran out of gas.
+        gas: 1_300_000n,
       });
     }
     // Wait for the last tx so the guest sees funds when we answer.

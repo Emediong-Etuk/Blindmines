@@ -2,13 +2,26 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { LEVEL_NAMES, auditRound, levelStats, overall, type Check, type RoundEvidence } from "@blind-mines/shared";
+import {
+  LEVEL_NAMES,
+  auditRound,
+  levelStats,
+  overall,
+  type Check,
+  type RoundEvidence,
+} from "@blind-mines/shared";
 import { ADDRESSES, txUrl } from "@/lib/config";
 import { gatherEvidence } from "@/lib/evidence";
 import { Board, tileStates } from "./board";
 import { useAccountCtx } from "./account";
 import { useToast } from "./toast";
-import { attestBoard, explain, publishBoard, readRound, Status } from "@/lib/game";
+import {
+  attestBoard,
+  explain,
+  publishBoard,
+  readRound,
+  Status,
+} from "@/lib/game";
 import { defer } from "@/lib/defer";
 
 const BADGE: Record<string, string> = {
@@ -18,13 +31,26 @@ const BADGE: Record<string, string> = {
 };
 
 export function Badge({ s }: { s: string }) {
-  return <span className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${BADGE[s]}`}>{s}</span>;
+  return (
+    <span className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${BADGE[s]}`}>
+      {s}
+    </span>
+  );
 }
 
 type Row = { ev: RoundEvidence; checks: Check[] };
 
 function download(name: string, data: unknown) {
-  const blob = new Blob([JSON.stringify(data, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2)], { type: "application/json" });
+  const blob = new Blob(
+    [
+      JSON.stringify(
+        data,
+        (_, v) => (typeof v === "bigint" ? v.toString() : v),
+        2,
+      ),
+    ],
+    { type: "application/json" },
+  );
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -44,7 +70,10 @@ export function AuditTable() {
     setError(undefined);
     setRows(undefined);
     try {
-      const { evidence } = await gatherEvidence(ADDRESSES.blindMines, { relayer, onProgress: (d, t) => setProgress([d, t]) });
+      const { evidence } = await gatherEvidence(ADDRESSES.blindMines, {
+        relayer,
+        onProgress: (d, t) => setProgress([d, t]),
+      });
       setRows(evidence.map((ev) => ({ ev, checks: auditRound(ev) })).reverse());
     } catch (e) {
       setError((e as Error).message);
@@ -55,7 +84,8 @@ export function AuditTable() {
 
   useEffect(() => defer(() => void run()), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!ADDRESSES.blindMines) return <p className="text-muted">Contracts not configured.</p>;
+  if (!ADDRESSES.blindMines)
+    return <p className="text-muted">Contracts not configured.</p>;
   const pass = rows?.filter((r) => overall(r.checks) === "PASS").length ?? 0;
   const fail = rows?.filter((r) => overall(r.checks) === "FAIL").length ?? 0;
   const pend = rows?.filter((r) => overall(r.checks) === "PENDING").length ?? 0;
@@ -64,41 +94,74 @@ export function AuditTable() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={run} disabled={!!progress} className="rounded-lg bg-mint px-4 py-2 font-semibold text-bg disabled:opacity-50">
-          {progress ? `Checking ${progress[0]}/${progress[1]}…` : "Re-run all checks"}
+        <button
+          type="button"
+          onClick={run}
+          disabled={!!progress}
+          className="min-w-[11.5rem] rounded-lg bg-mint px-4 py-2 font-semibold tabular-nums text-bg disabled:opacity-50"
+        >
+          {progress
+            ? `Checking ${progress[0]}/${progress[1]}…`
+            : "Re-run all checks"}
         </button>
         <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" checked={relayer} onChange={(e) => setRelayer(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={relayer}
+            onChange={(e) => setRelayer(e.target.checked)}
+          />
           Also re-decrypt published boards via the Zama relayer
         </label>
-        {rows && (
-          <button
-            type="button"
-            className="ml-auto rounded-lg border hairline px-3 py-2 text-sm hover:bg-surface-2"
-            onClick={() =>
-              download("audit-report.json", {
-                generatedAt: new Date().toISOString(),
-                source: "browser /verify",
-                game: ADDRESSES.blindMines,
-                summary: { rounds: rows.length, pass, fail, pending: pend },
-                levels: stats,
-                rounds: rows.map((r) => ({ roundId: r.ev.roundId, overall: overall(r.checks), checks: r.checks, evidence: r.ev })),
-              })
-            }
-          >
-            Download audit-report.json
-          </button>
-        )}
+        <button
+          type="button"
+          disabled={!rows}
+          className="ml-auto rounded-lg border hairline px-3 py-2 text-sm hover:bg-surface-2 disabled:opacity-40"
+          onClick={() =>
+            rows &&
+            download("audit-report.json", {
+              generatedAt: new Date().toISOString(),
+              source: "browser /verify",
+              game: ADDRESSES.blindMines,
+              summary: { rounds: rows.length, pass, fail, pending: pend },
+              levels: stats,
+              rounds: rows.map((r) => ({
+                roundId: r.ev.roundId,
+                overall: overall(r.checks),
+                checks: r.checks,
+                evidence: r.ev,
+              })),
+            })
+          }
+        >
+          Download audit-report.json
+        </button>
       </div>
-      {error && <p className="text-coral">RPC error: {error}. Retry in a moment.</p>}
-      {rows && (
-        <p className="text-sm">
-          <b>{rows.length}</b> rounds · <span className="text-gem">{pass} PASS</span> · <span className="text-coral">{fail} FAIL</span> ·{" "}
-          <span className="text-amber">{pend} PENDING</span> (pending = waiting for the 96-block delay or attestation)
-        </p>
+      {error && (
+        <p className="text-coral">RPC error: {error}. Retry in a moment.</p>
       )}
+      {/* The summary line is always rendered and the table keeps a minimum height while loading, so nothing jumps
+          when ~100 rounds arrive at once (Lighthouse measured CLS 0.9 before). */}
+      <p className="min-h-[1.25rem] text-sm">
+        {rows ? (
+          <>
+            <b>{rows.length}</b> rounds ·{" "}
+            <span className="text-gem">{pass} PASS</span> ·{" "}
+            <span className="text-coral">{fail} FAIL</span> ·{" "}
+            <span className="text-amber">{pend} PENDING</span> (pending =
+            waiting for the 96-block delay or attestation)
+          </>
+        ) : (
+          <span className="text-muted">Reading every round from Sepolia…</span>
+        )}
+      </p>
 
-      <div className="card overflow-x-auto p-0" tabIndex={0} role="region" aria-label="Rounds and their audit results" data-tour="verify-table">
+      <div
+        className={`card overflow-x-auto p-0 ${rows ? "" : "min-h-[70vh]"}`}
+        tabIndex={0}
+        role="region"
+        aria-label="Rounds and their audit results"
+        data-tour="verify-table"
+      >
         <table className="w-full min-w-[760px] text-left text-sm">
           <caption className="sr-only">Per-round verification checks</caption>
           <thead className="border-b hairline text-muted">
@@ -118,14 +181,19 @@ export function AuditTable() {
             {!rows && (
               <tr>
                 <td colSpan={9} className="p-6 text-center text-muted">
-                  {progress ? `Reading chain data… ${progress[0]}/${progress[1]}` : "Loading…"}
+                  {progress
+                    ? `Reading chain data… ${progress[0]}/${progress[1]}`
+                    : "Loading…"}
                 </td>
               </tr>
             )}
             {rows?.map(({ ev, checks }) => (
               <tr key={ev.roundId} className="border-t hairline">
                 <td className="p-3 font-mono">
-                  <Link className="hover:text-mint" href={`/verify/${ev.roundId}`}>
+                  <Link
+                    className="hover:text-mint"
+                    href={`/verify/${ev.roundId}`}
+                  >
                     #{ev.roundId}
                   </Link>
                 </td>
@@ -146,7 +214,9 @@ export function AuditTable() {
 
       {rows && (
         <div className="card p-5">
-          <h2 className="font-display text-lg">Observed mine rate on attested boards (recomputed in your browser)</h2>
+          <h2 className="font-display text-lg">
+            Observed mine rate on attested boards (recomputed in your browser)
+          </h2>
           <table className="mt-3 w-full text-left text-sm">
             <thead className="text-muted">
               <tr>
@@ -169,8 +239,22 @@ export function AuditTable() {
                     {s.mines}/{s.tiles}
                   </td>
                   <td>{s.tiles ? s.observed.toFixed(4) : "—"}</td>
-                  <td>{s.tiles ? `[${s.ci95[0].toFixed(4)}, ${s.ci95[1].toFixed(4)}]` : "—"}</td>
-                  <td className={s.tiles ? (s.insideCI ? "text-gem" : "text-amber") : "text-muted"}>{s.tiles ? (s.insideCI ? "yes" : "no") : "—"}</td>
+                  <td>
+                    {s.tiles
+                      ? `[${s.ci95[0].toFixed(4)}, ${s.ci95[1].toFixed(4)}]`
+                      : "—"}
+                  </td>
+                  <td
+                    className={
+                      s.tiles
+                        ? s.insideCI
+                          ? "text-gem"
+                          : "text-amber"
+                        : "text-muted"
+                    }
+                  >
+                    {s.tiles ? (s.insideCI ? "yes" : "no") : "—"}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -192,7 +276,10 @@ export function RoundAudit({ id }: { id: string }) {
   const load = useCallback(async () => {
     if (!ADDRESSES.blindMines) return;
     try {
-      const { evidence } = await gatherEvidence(ADDRESSES.blindMines, { ids: [id], relayer: true });
+      const { evidence } = await gatherEvidence(ADDRESSES.blindMines, {
+        ids: [id],
+        relayer: true,
+      });
       const ev = evidence[0];
       if (!ev) return setError("Round not found.");
       setRow({ ev, checks: auditRound(ev) });
@@ -204,7 +291,11 @@ export function RoundAudit({ id }: { id: string }) {
 
   const attestNow = async () => {
     const c = acc.ctx();
-    if (!c) return toast.push("info", "Start a guest session or connect a wallet to send the attestation (anyone can).");
+    if (!c)
+      return toast.push(
+        "info",
+        "Start a guest session or connect a wallet to send the attestation (anyone can).",
+      );
     setBusy(true);
     try {
       const r = await readRound(c.pc, c.game, BigInt(id));
@@ -248,7 +339,8 @@ export function RoundAudit({ id }: { id: string }) {
           <Badge s={overall(checks)} />
         </div>
         <p className="text-sm text-muted">
-          {LEVEL_NAMES[ev.level]} · player <span className="font-mono">{ev.player}</span>
+          {LEVEL_NAMES[ev.level]} · player{" "}
+          <span className="font-mono">{ev.player}</span>
         </p>
         <ul className="space-y-2">
           {checks.map((c) => (
@@ -257,21 +349,34 @@ export function RoundAudit({ id }: { id: string }) {
                 <Badge s={c.status} />
                 <span className="font-medium">{c.label}</span>
               </div>
-              <p className="mt-1 break-all font-mono text-xs text-muted">{c.detail}</p>
+              <p className="mt-1 break-all font-mono text-xs text-muted">
+                {c.detail}
+              </p>
             </li>
           ))}
         </ul>
         <div className="flex flex-wrap gap-3 text-sm">
           {links.map(([k, h]) =>
             h ? (
-              <a key={k} className="text-mint hover:underline" href={txUrl(h)} target="_blank" rel="noreferrer">
+              <a
+                key={k}
+                className="text-mint hover:underline"
+                href={txUrl(h)}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {k} tx ↗
               </a>
             ) : null,
           )}
         </div>
         {ev.status >= Status.SETTLED && ev.status < Status.ATTESTED && (
-          <button type="button" onClick={attestNow} disabled={busy} className="rounded-lg bg-mint px-4 py-2 font-semibold text-bg disabled:opacity-50">
+          <button
+            type="button"
+            onClick={attestNow}
+            disabled={busy}
+            className="rounded-lg bg-mint px-4 py-2 font-semibold text-bg disabled:opacity-50"
+          >
             {busy ? "Working…" : "Attest now"}
           </button>
         )}
@@ -279,10 +384,15 @@ export function RoundAudit({ id }: { id: string }) {
       <div>
         <Board
           compact
-          states={tileStates({ opened: ev.openedMask, board: ev.attested?.board })}
+          states={tileStates({
+            opened: ev.openedMask,
+            board: ev.attested?.board,
+          })}
         />
         <p className="mt-2 text-center text-xs text-muted">
-          {ev.attested ? "Attested board (KMS-verified). Bright tiles were opened." : "Board still sealed (or awaiting attestation)."}
+          {ev.attested
+            ? "Attested board (KMS-verified). Bright tiles were opened."
+            : "Board still sealed (or awaiting attestation)."}
         </p>
       </div>
     </div>

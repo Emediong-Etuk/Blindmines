@@ -21,7 +21,8 @@ const schema = z.object({
 
 let cached: z.infer<typeof schema> | undefined;
 export function serverEnv() {
-  cached ??= schema.parse(process.env);
+  // An empty variable (e.g. `RELAYER_URL=` copied from .env.example) means "not set", so defaults apply.
+  cached ??= schema.parse(Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== "")));
   return cached;
 }
 

@@ -11,7 +11,7 @@
  *   unfunded     request more than the wallet holds → silent zero, nothing taken, lastError = 1
  * Then (E2E_FINALIZE=1, default) runs the keeper until every round is published and attested.
  *
- * Env: E2E_ROUNDS (64) · E2E_PLAYERS (6) · E2E_LABEL ("v1") · E2E_FINALIZE (1)
+ * Env: E2E_ROUNDS (64) · E2E_PLAYERS (6) · E2E_LABEL ("v1") · E2E_FINALIZE (1) · E2E_FINALIZE_ONLY (0)
  * Every tx → proofs/sepolia-runs.jsonl; click→result samples → proofs/latency-samples.jsonl
  */
 import { FhevmType } from "@fhevm/hardhat-plugin";
@@ -155,9 +155,11 @@ async function finalize(ctx: Ctx) {
         if (a.txHash) fs.appendFileSync(path.join(OUT, IS_SEPOLIA ? "sepolia-runs.jsonl" : "mock-runs.jsonl"), JSON.stringify({ ...a, script: "sepolia-e2e(keeper)", network: network.name }) + "\n");
       },
     });
-    const next = Number(await retryStale(() => ctx.game.nextRoundId(fresh())));
+    // Read at "latest": keeper txs don't go through sendLogged, so fresh() would pin an ever older block, and
+    // public nodes refuse reads more than 128 blocks back ("archive requests").
+    const next = Number(await retryStale(() => ctx.game.nextRoundId()));
     let open = 0;
-    for (let id = 1; id < next; id++) if (Number((await retryStale(() => ctx.game.getRound(id, fresh()))).status) !== 4) open++;
+    for (let id = 1; id < next; id++) if (Number((await retryStale(() => ctx.game.getRound(id))).status) !== 4) open++;
     console.log(`keeper pass ${pass}: ${acts.length} action(s), ${open} round(s) not attested yet`);
     if (open === 0) return;
     if (IS_SEPOLIA) await sleep(60_000);
@@ -166,6 +168,11 @@ async function finalize(ctx: Ctx) {
 
 async function main() {
   const ctx = await getCtx();
+  if (process.env.E2E_FINALIZE_ONLY === "1") {
+    // Resume after an interrupted finalize: no player actions, so idle rounds stay for the keeper to settle.
+    console.log(`[${ctx.label}] e2e: finalize only on ${ctx.gameAddr}`);
+    return finalize(ctx);
+  }
   console.log(`[${ctx.label}] e2e: ${ROUNDS} rounds, ${PLAYERS} players on ${ctx.gameAddr}`);
   const players: Actor[] = [];
   for (let p = 0; p < PLAYERS; p++) {

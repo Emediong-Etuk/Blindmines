@@ -1,6 +1,6 @@
 /**
  * pnpm sweep — return unused Sepolia ETH from the derived test wallets (proof-script players, keeper, lab actors)
- * to one address, default the sponsor wallet that funds site guests. Leaves each wallet only the fee of this send.
+ * to one address, default the sponsor wallet that funds site guests. Leaves each wallet only the fee of this send (gas is estimated).
  *
  * Env: SWEEP_TO (default: the SPONSOR_PK address) · SWEEP_LABELS (comma list; default: every label the scripts use)
  *      SWEEP_DRY=1 to print without sending.
@@ -33,14 +33,16 @@ async function main() {
   for (const label of labels) {
     const w = derive(label);
     const bal = await ethers.provider.getBalance(w.address);
-    const cost = 21_000n * maxFee;
+    // Not a fixed 21,000: on Sepolia today, sending ETH to an empty account costs ~204,600 gas (account creation).
+    const gasLimit = ((await ethers.provider.estimateGas({ from: w.address, to, value: 1n })) * 12n) / 10n;
+    const cost = gasLimit * maxFee;
     if (bal <= cost * 2n) continue;
     const value = bal - cost;
     console.log(`${label.padEnd(24)} ${w.address} ${ethers.formatEther(bal)} → send ${ethers.formatEther(value)}`);
     total += value;
     if (process.env.SWEEP_DRY === "1") continue;
     await sendLogged("eth.sweep", "ETH", () =>
-      w.sendTransaction({ to, value, gasLimit: 21_000n, maxFeePerGas: maxFee, maxPriorityFeePerGas: tip > maxFee ? maxFee : tip }),
+      w.sendTransaction({ to, value, gasLimit, maxFeePerGas: maxFee, maxPriorityFeePerGas: tip > maxFee ? maxFee : tip }),
     );
   }
   console.log(`swept ${ethers.formatEther(total)} ETH to ${to}${process.env.SWEEP_DRY === "1" ? " (dry run)" : ""}`);
