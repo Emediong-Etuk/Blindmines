@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /** Lab attacker grant: a fresh browser burner gets gas and EXACTLY 1 unit (0.000001) of cUSDT. 3 runs/IP/day. */
-const LAB_ETH = parseEther("0.006");
+const LAB_ETH = parseEther("0.002");
 
 export async function POST(req: Request) {
   if (killSwitch()) return err(503, "The live lab is paused. The recorded Sepolia replay is shown below.");

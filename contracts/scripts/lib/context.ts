@@ -117,6 +117,7 @@ async function ctxFromDeployments(d: Deployments, signers: HardhatEthersSigner[]
  */
 export async function getCtx(opts: { mockPlayers?: number } = {}): Promise<Ctx> {
   if (cached) return cached;
+  installRpcRetry();
   if (network.name === "hardhat") {
     throw new Error("Proof scripts run on --network sepolia, or on --network localhost against `pnpm chain` (FHEVM mock node).");
   }
@@ -203,13 +204,62 @@ let lastMinedBlock = 0;
 /** Call overrides that pin a view call to (at least) the block of our latest mined transaction. */
 export const fresh = () => (lastMinedBlock > 0 ? { blockTag: lastMinedBlock } : {});
 const STALE = /not authorized|header not found|unknown block|block not found|missing trie node|after last accepted block|block.*(is|not) (yet )?(available|found)/i;
+// Transient transport failures (proxy, TLS, relayer hiccups). Reads, input proofs and decryptions are idempotent.
+const NET = /before secure TLS connection|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|other side closed|fetch failed|Fetch POST failed|UND_ERR|terminated|\b(502|503|504)\b|Bad Gateway|Service Unavailable|Gateway Time-?out/i;
+// The request never left this machine: safe to retry any call, sends included.
+const NOT_SENT = /before secure TLS connection|ECONNREFUSED|EAI_AGAIN|ENOTFOUND/i;
+const errText = (e: unknown) => {
+  const x = e as { message?: string; cause?: { message?: string; code?: string }; code?: string };
+  return `${x?.message ?? e} ${x?.code ?? ""} ${x?.cause?.message ?? ""} ${x?.cause?.code ?? ""}`;
+};
+
+/** Retry `fn` on transient network failures only. Use for idempotent work (encrypting an input, decrypting). */
+export async function retryNet<T>(fn: () => Promise<T>, tries = 6): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries - 1 || !NET.test(errText(e))) throw e;
+      await new Promise((r) => setTimeout(r, 2000 * (i + 1)));
+    }
+  }
+}
+
+/**
+ * Sepolia only: retry JSON-RPC calls that failed in transport. Reads are retried on any transient error. A send is
+ * retried only if the request provably never left (connection not established); a raw transaction that may have
+ * reached the node is re-sent byte for byte, which is idempotent ("already known" → its hash).
+ */
+function installRpcRetry() {
+  const p = network.provider as unknown as { request: (a: { method: string; params?: unknown[] }) => Promise<unknown>; __bmRetry?: boolean };
+  if (!IS_SEPOLIA || p.__bmRetry) return;
+  const orig = p.request.bind(p);
+  p.__bmRetry = true;
+  p.request = async (args) => {
+    const isSend = args.method === "eth_sendTransaction" || args.method === "eth_sendRawTransaction";
+    for (let i = 0; ; i++) {
+      try {
+        return await orig(args);
+      } catch (e) {
+        const t = errText(e);
+        if (i > 0 && args.method === "eth_sendRawTransaction" && /already known|known transaction/i.test(t))
+          return ethers.keccak256(args.params![0] as string);
+        const retryable = NOT_SENT.test(t) || (NET.test(t) && (!isSend || args.method === "eth_sendRawTransaction"));
+        if (i >= 5 || !retryable) throw e;
+        await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      }
+    }
+  };
+}
+
 /** Retry `fn` while the failure looks like a lagging node (never on other errors). */
 export async function retryStale<T>(fn: () => Promise<T>, tries = 8): Promise<T> {
   for (let i = 0; ; i++) {
     try {
       return await fn();
     } catch (e) {
-      if (i >= tries - 1 || !STALE.test(String((e as Error)?.message ?? e))) throw e;
+      const t = errText(e);
+      if (i >= tries - 1 || !(STALE.test(t) || NET.test(t))) throw e;
       await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
     }
   }
@@ -369,7 +419,7 @@ export async function playRound(
   const g = which === "BlindMines" ? ctx.game : ctx.naive;
   const addr = await g.getAddress();
   const t0 = Date.now();
-  const e = await fhevm.createEncryptedInput(addr, who.address).add64(stake).encrypt();
+  const e = await retryNet(() => fhevm.createEncryptedInput(addr, who.address).add64(stake).encrypt());
   const encryptMs = Date.now() - t0;
   const { rc, entry } = await sendLogged(`${which}.${action}`, which, () =>
     g.connect(who).play(e.handles[0], e.inputProof, level, tiles, settleNow),

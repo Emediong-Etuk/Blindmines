@@ -21,7 +21,7 @@ import * as path from "path";
 
 import { KMAX_BY_LEVEL } from "./lib/levels";
 import { runKeeperOnce } from "../../keeper/src/core";
-import { Ctx, IS_SEPOLIA, OUT, cUSDT, decrypt64, fmt, getCtx, myBalance, playRound, sendLogged, sleep, fresh, retryStale } from "./lib/context";
+import { Ctx, IS_SEPOLIA, OUT, cUSDT, decrypt64, fmt, getCtx, myBalance, playRound, sendLogged, sleep, fresh, retryNet, retryStale } from "./lib/context";
 import { Actor, actor, prepare } from "./lib/wallets";
 
 const ROUNDS = Number(process.env.E2E_ROUNDS ?? 64);
@@ -47,8 +47,8 @@ function randomTiles(k: number, exclude = 0) {
 }
 
 async function decryptHit(ctx: Ctx, who: Actor, roundId: bigint) {
-  const r = await ctx.game.getRound(roundId, fresh());
-  return fhevm.userDecryptEbool(r.lastHit, ctx.gameAddr, who);
+  const r = await retryStale(() => ctx.game.getRound(roundId, fresh()));
+  return retryStale(() => fhevm.userDecryptEbool(r.lastHit, ctx.gameAddr, who));
 }
 
 /** reveal → result shown (decrypt lastHit) */
@@ -66,7 +66,7 @@ async function settleTimed(ctx: Ctx, who: Actor, roundId: bigint, level: number,
   const t0 = Date.now();
   const { rc } = await sendLogged(`BlindMines.settle(${action})`, "BlindMines", () => ctx.game.connect(who).settle(roundId), { roundId });
   const t1 = Date.now();
-  const payout = await decrypt64((await ctx.game.getRound(roundId, fresh())).payout, ctx.gameAddr, who);
+  const payout = await decrypt64((await retryStale(() => ctx.game.getRound(roundId, fresh()))).payout, ctx.gameAddr, who);
   const t2 = Date.now();
   sample({ action: `settle:${action}`, level, tiles: 0, encryptMs: 0, txMs: t1 - t0, decryptMs: t2 - t1, totalMs: t2 - t0, txHash: rc.hash });
   return payout;
@@ -89,7 +89,7 @@ async function playScenario(ctx: Ctx, who: Actor, sc: Scenario, i: number): Prom
       const t0 = Date.now();
       const r = await playRound(ctx, "BlindMines", who, stake, level, tiles, true, "play(quick)");
       const t1 = Date.now();
-      const payout = await decrypt64((await ctx.game.getRound(r.roundId, fresh())).payout, ctx.gameAddr, who);
+      const payout = await decrypt64((await retryStale(() => ctx.game.getRound(r.roundId, fresh()))).payout, ctx.gameAddr, who);
       const t2 = Date.now();
       sample({ action: "quick", level, tiles: k, encryptMs: r.encryptMs, txMs: t1 - t0 - r.encryptMs, decryptMs: t2 - t1, totalMs: t2 - t0, txHash: r.rc.hash });
       return `#${r.roundId} quick L${level} k=${k} stake=${fmt(stake)} payout=${fmt(payout)}`;
@@ -135,7 +135,7 @@ async function playScenario(ctx: Ctx, who: Actor, sc: Scenario, i: number): Prom
 
 async function finalize(ctx: Ctx) {
   const publicDecrypt = async (handles: string[]) => {
-    const r = await fhevm.publicDecrypt(handles);
+    const r = await retryNet(() => fhevm.publicDecrypt(handles));
     return { abiEncodedClearValues: r.abiEncodedClearValues, decryptionProof: r.decryptionProof };
   };
   const keeper = await actor(ctx, `keeper-e2e-${LABEL}`, 5);
@@ -155,9 +155,9 @@ async function finalize(ctx: Ctx) {
         if (a.txHash) fs.appendFileSync(path.join(OUT, IS_SEPOLIA ? "sepolia-runs.jsonl" : "mock-runs.jsonl"), JSON.stringify({ ...a, script: "sepolia-e2e(keeper)", network: network.name }) + "\n");
       },
     });
-    const next = Number(await ctx.game.nextRoundId());
+    const next = Number(await retryStale(() => ctx.game.nextRoundId(fresh())));
     let open = 0;
-    for (let id = 1; id < next; id++) if (Number((await ctx.game.getRound(id, fresh())).status) !== 4) open++;
+    for (let id = 1; id < next; id++) if (Number((await retryStale(() => ctx.game.getRound(id, fresh()))).status) !== 4) open++;
     console.log(`keeper pass ${pass}: ${acts.length} action(s), ${open} round(s) not attested yet`);
     if (open === 0) return;
     if (IS_SEPOLIA) await sleep(60_000);
@@ -182,11 +182,26 @@ async function main() {
   };
   await runAll(
     players.map((who, p) => async () => {
-      for (let i = p; i < ROUNDS; i += PLAYERS) {
+      // Stagger the start so 10 players don't open their connections in the same second.
+      if (IS_SEPOLIA) await sleep(p * 4000);
+      // A round left ACTIVE by an earlier, interrupted run: the player settles it (players may settle any time).
+      if (IS_SEPOLIA) {
+        const leftover = await retryStale(() => ctx.game.activeRound(who.address, fresh()));
+        if (leftover !== 0n) {
+          console.log(`  [p${p}] settling its round #${leftover} left over from an interrupted run`);
+          await sendLogged("BlindMines.settle(leftover)", "BlindMines", () => ctx.game.connect(who).settle(leftover), { roundId: leftover });
+        }
+      }
+      // An idle round blocks its player for the 30-min timeout, so each player runs its idle scenario last;
+      // the keeper settles it during finalize.
+      const mine: number[] = [];
+      for (let i = p; i < ROUNDS; i += PLAYERS) mine.push(i);
+      mine.sort((a, b) => Number(SCENARIOS[a % SCENARIOS.length] === "idle") - Number(SCENARIOS[b % SCENARIOS.length] === "idle"));
+      for (const i of mine) {
         const sc = SCENARIOS[i % SCENARIOS.length];
         try {
           // an idle round must be settled before this player can start another one
-          const active = await ctx.game.activeRound(who.address, fresh());
+          const active = await retryStale(() => ctx.game.activeRound(who.address, fresh()));
           if (active !== 0n) {
             if (!IS_SEPOLIA) await ethers.provider.send("evm_increaseTime", [31 * 60]);
             else console.log(`  player ${p} still has idle round #${active}; skipping to keep the batch moving`);

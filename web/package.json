@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "check:bundle": "node scripts/check-bundle-secrets.mjs",
     "predev": "node scripts/sync-proofs.mjs",
-    "prebuild": "node scripts/sync-proofs.mjs"
+    "prebuild": "node scripts/sync-proofs.mjs",
+    "present": "node scripts/present.mjs"
   },
   "dependencies": {
     "@blind-mines/shared": "workspace:*",
