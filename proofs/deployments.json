@@ -1,0 +1,61 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployedAt": "2026-12-11T10:52:36.589Z",
+  "deployer": "0x9aA3dE0ec4743b7Eddb909A91473A3F7138C4deA",
+  "owner": "0x9aA3dE0ec4743b7Eddb909A91473A3F7138C4deA",
+  "token": "0x4E7B06D78965594eB5EF5414c357ca21E1554491",
+  "underlying": "0xa7dA08FafDC9097Cc0E7D4f113A61e31d7e8e9b0",
+  "tokenProbe": "proofs/token-probe.json",
+  "BlindMines": {
+    "address": "0xDDd5442Fdd125459a4f27135CD3bC65F8bbb7428",
+    "txHash": "0xcd2de74512a05e8350aed7289bab68a1366e2d7fa4fde3cb1cedd572ddc04a65",
+    "block": 12315182,
+    "etherscan": "https://sepolia.etherscan.io/address/0xDDd5442Fdd125459a4f27135CD3bC65F8bbb7428#code"
+  },
+  "NaiveMines": {
+    "address": "0xacad23EfA09D2f90b21fe2A189e86F0a519c41E0",
+    "txHash": "0x3e787621a2d9f65c31bb9fcdae36e1f892979690c069626453156f805e422eb6",
+    "block": 12315184,
+    "etherscan": "https://sepolia.etherscan.io/address/0xacad23EfA09D2f90b21fe2A189e86F0a519c41E0#code",
+    "note": "INTENTIONALLY VULNERABLE control for the Exploit Lab"
+  },
+  "compiler": {
+    "version": "0.8.27",
+    "settings": {
+      "metadata": {
+        "bytecodeHash": "none",
+        "useLiteralContent": true
+      },
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "viaIR": false,
+      "evmVersion": "cancun",
+      "outputSelection": {
+        "*": {
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata",
+            "devdoc",
+            "userdoc",
+            "storageLayout",
+            "evm.gasEstimates"
+          ],
+          "": [
+            "ast"
+          ]
+        }
+      }
+    }
+  },
+  "packages": {
+    "@fhevm/solidity": "0.11.1",
+    "@openzeppelin/confidential-contracts": "0.5.3",
+    "@openzeppelin/contracts": "5.6.1"
+  }
+}

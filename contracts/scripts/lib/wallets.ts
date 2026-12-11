@@ -37,10 +37,13 @@ export async function prepare(
   opts: { minEth?: string; cusdt?: bigint; exactCusdt?: bigint; operators?: string[] } = {},
 ) {
   if (IS_SEPOLIA) {
-    const min = ethers.parseEther(opts.minEth ?? "0.02");
+    // SCRIPT_ETH_SCALE shrinks every top-up when Sepolia fees are low (e.g. 0.05 → 0.0025 at scale 0.05).
+    const scale = BigInt(Math.round(Number(process.env.SCRIPT_ETH_SCALE ?? "1") * 1_000_000));
+    const min = (ethers.parseEther(opts.minEth ?? "0.02") * scale) / 1_000_000n;
+    const buffer = (ethers.parseEther("0.005") * scale) / 1_000_000n;
     const bal = await ethers.provider.getBalance(who.address);
     if (bal < min) {
-      await sendLogged("eth.topup", "ETH", () => ctx.deployer.sendTransaction({ to: who.address, value: min - bal + ethers.parseEther("0.005") }));
+      await sendLogged("eth.topup", "ETH", () => ctx.deployer.sendTransaction({ to: who.address, value: min - bal + buffer }));
     }
   }
   if (opts.cusdt !== undefined || opts.exactCusdt !== undefined) {
