@@ -231,7 +231,11 @@ export async function retryNet<T>(fn: () => Promise<T>, tries = 6): Promise<T> {
  * reached the node is re-sent byte for byte, which is idempotent ("already known" → its hash).
  */
 function installRpcRetry() {
-  const p = network.provider as unknown as { request: (a: { method: string; params?: unknown[] }) => Promise<unknown>; __bmRetry?: boolean };
+  const p = network.provider as unknown as {
+    request: (a: { method: string; params?: unknown[] }) => Promise<unknown>;
+    send: (method: string, params?: unknown[]) => Promise<unknown>;
+    __bmRetry?: boolean;
+  };
   if (!IS_SEPOLIA || p.__bmRetry) return;
   const orig = p.request.bind(p);
   p.__bmRetry = true;
@@ -245,11 +249,13 @@ function installRpcRetry() {
         if (i > 0 && args.method === "eth_sendRawTransaction" && /already known|known transaction/i.test(t))
           return ethers.keccak256(args.params![0] as string);
         const retryable = NOT_SENT.test(t) || (NET.test(t) && (!isSend || args.method === "eth_sendRawTransaction"));
-        if (i >= 5 || !retryable) throw e;
+        if (i >= 7 || !retryable) throw e;
         await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
       }
     }
   };
+  // hardhat-ethers calls the legacy `send(method, params)`, which would bypass `request`.
+  p.send = (method, params) => p.request({ method, params: params ?? [] });
 }
 
 /** Retry `fn` while the failure looks like a lagging node (never on other errors). */

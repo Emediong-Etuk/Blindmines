@@ -186,10 +186,14 @@ async function main() {
       if (IS_SEPOLIA) await sleep(p * 4000);
       // A round left ACTIVE by an earlier, interrupted run: the player settles it (players may settle any time).
       if (IS_SEPOLIA) {
-        const leftover = await retryStale(() => ctx.game.activeRound(who.address, fresh()));
-        if (leftover !== 0n) {
-          console.log(`  [p${p}] settling its round #${leftover} left over from an interrupted run`);
-          await sendLogged("BlindMines.settle(leftover)", "BlindMines", () => ctx.game.connect(who).settle(leftover), { roundId: leftover });
+        try {
+          const leftover = await retryStale(() => ctx.game.activeRound(who.address, fresh()));
+          if (leftover !== 0n) {
+            console.log(`  [p${p}] settling its round #${leftover} left over from an interrupted run`);
+            await sendLogged("BlindMines.settle(leftover)", "BlindMines", () => ctx.game.connect(who).settle(leftover), { roundId: leftover });
+          }
+        } catch (e) {
+          console.log(`  [p${p}] leftover settle failed: ${(e as Error).message.slice(0, 200)}`);
         }
       }
       // An idle round blocks its player for the 30-min timeout, so each player runs its idle scenario last;
