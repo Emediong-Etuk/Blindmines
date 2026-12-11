@@ -106,6 +106,7 @@ export function auditRound(e: RoundEvidence): Check[] {
       popcount(b) === e.attested.mines &&
       e.settled.multQ16 === m &&
       e.attested.multQ16 === (won ? m : 0n) &&
+      e.attested.clicks === e.clicks &&
       e.settled.openedMask === e.openedMask &&
       e.settled.clicks === e.clicks;
     add(

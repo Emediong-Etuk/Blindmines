@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Board ACL guard (never FHE.allow a board)
+        run: pnpm --filter @blind-mines/contracts check:acl
+      - run: pnpm --filter @blind-mines/contracts lint:sol
+      - run: pnpm --filter @blind-mines/contracts compile
+      - name: Tests (FHEVM mock)
+        run: pnpm --filter @blind-mines/contracts test
+        env:
+          RAND_BOARDS: "2000"
+
+  slither:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @blind-mines/contracts compile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install slither-analyzer==0.11.3
+      - name: Slither (fails on medium/high)
+        working-directory: contracts
+        run: slither . --hardhat-ignore-compile --config-file slither.config.json --fail-medium
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @blind-mines/shared test
+      - run: pnpm --filter @blind-mines/web typecheck
+      - run: pnpm --filter @blind-mines/web lint
+      - run: pnpm --filter @blind-mines/web test
+      - run: pnpm --filter @blind-mines/web build
+      - name: No secrets in the client bundle
+        run: pnpm --filter @blind-mines/web check:bundle
+      - run: pnpm --filter @blind-mines/keeper typecheck

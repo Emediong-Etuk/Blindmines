@@ -1,0 +1,41 @@
+name: keeper
+
+# Backstop for round liveness: settle idle rounds, publish boards >96 blocks after settlement, attest with KMS proofs.
+# Idempotent: every action is skipped when it is not due or already done.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @blind-mines/keeper...
+      - name: keeper --once
+        env:
+          KEEPER_PK: ${{ secrets.KEEPER_PK }}
+          SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL }}
+          KEEPER_LOG: keeper-run.jsonl
+        run: pnpm --filter @blind-mines/keeper once
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keeper-run-${{ github.run_id }}
+          path: keeper/keeper-run.jsonl
+          if-no-files-found: ignore
+          retention-days: 30

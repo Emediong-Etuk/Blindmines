@@ -3,3 +3,6 @@ packages:
   - web
   - keeper
   - shared
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

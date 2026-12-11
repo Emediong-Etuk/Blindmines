@@ -33,3 +33,4 @@ contracts/deployments/*
 .vercel
 playwright-report
 test-results
+web/public/proofs/

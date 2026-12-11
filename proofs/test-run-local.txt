@@ -2,68 +2,70 @@
 
   BlindMines — lifecycle, access control, confidentiality
     reveal rules (bitmask)
-      ✔ rejects 0, out-of-range bits, repeated tiles and exceeding kMax (70ms)
+      ✔ rejects 0, out-of-range bits, repeated tiles and exceeding kMax (63ms)
       ✔ play validates tiles up front and Quick mode needs tiles
-      ✔ a full kMax batch in one reveal works for every level (286ms)
-      ✔ hit/alive flags are exact for single and multi-tile reveals (176ms)
-      ✔ reveal HCU and gas are the same for 1 tile and 10 tiles (constant-cost bitmask) (101ms)
+      ✔ a full kMax batch in one reveal works for every level (287ms)
+      ✔ hit/alive flags are exact for single and multi-tile reveals (186ms)
+      ✔ reveal HCU and gas are the same for 1 tile and 10 tiles (constant-cost bitmask) (106ms)
     round ownership and timing
-      ✔ one active round per address (101ms)
-      ✔ only the player can reveal; strangers can settle only after the idle timeout (65ms)
-      ✔ idle settle by a stranger pays an alive player at the current multiplier (238ms)
-      ✔ double settle and reveal-after-settle revert (69ms)
+      ✔ one active round per address (103ms)
+      ✔ only the player can reveal; strangers can settle only after the idle timeout (70ms)
+      ✔ idle settle by a stranger pays an alive player at the current multiplier (230ms)
+      ✔ double settle and reveal-after-settle revert (67ms)
     publication (reorg-safe) and attestation (KMS proof)
-      ✔ publishBoard before 96 blocks reverts; after works; double publish reverts (69ms)
-      ✔ cannot publish an ACTIVE round's board (42ms)
-      ✔ valid proof attests; stats and recomputed outcome are correct; double attest reverts (225ms)
-      ✔ corrupted proof, forged cleartext, another round's proof and wrong ABI types all revert (255ms)
-      ✔ observed board bits match the player's encrypted lastHit (end-to-end consistency) (130ms)
+      ✔ publishBoard before 96 blocks reverts; after works; double publish reverts (63ms)
+      ✔ cannot publish an ACTIVE round's board (39ms)
+      ✔ valid proof attests; stats and recomputed outcome are correct; double attest reverts (229ms)
+      ✔ corrupted proof, forged cleartext, another round's proof and wrong ABI types all revert (262ms)
+      ✔ observed board bits match the player's encrypted lastHit (end-to-end consistency) (124ms)
     confidentiality (ACL)
-      ✔ nobody holds an ACL grant on a live or settled board; only the game contract does (85ms)
-      ✔ the player can decrypt their own stake, alive, lastHit, payout and lastError; others cannot (213ms)
-      ✔ locked (house reservation) is not readable by the player (56ms)
+      ✔ nobody holds an ACL grant on a live or settled board; only the game contract does (81ms)
+      ✔ the player can decrypt their own stake, alive, lastHit, payout and lastError; others cannot (209ms)
+      ✔ locked (house reservation) is not readable by the player (43ms)
     admin powers are minimal
-      ✔ pause blocks only play; reveal/settle/publish/attest keep working (298ms)
-      ✔ Ownable2Step handover; new owner can read the pool; renounce is disabled (58ms)
-      ✔ operator approval never lets a third party pull a player's funds through the game (112ms)
+      ✔ pause blocks only play; reveal/settle/publish/attest keep working (274ms)
+      ✔ Ownable2Step handover; new owner can read the pool; renounce is disabled (55ms)
+      ✔ operator approval never lets a third party pull a player's funds through the game (137ms)
       ✔ operator expiry is respected: an expired (or revoked) approval makes play revert
-      ✔ re-entrancy through a hostile token is blocked on every entry point (92ms)
+      ✔ re-entrancy through a hostile token is blocked on every entry point (142ms)
+      ✔ owner-only: unpause and renounce reject strangers
 
   BlindMines — silent-zero defences and money flows
     free bets (ERC-7984 silent zero on a short balance)
-      ✔ a 1-unit wallet requesting 100 cUSDT is accepted as stake 0 and wins exactly 0 (179ms)
-      ✔ never-initialized balance: OZ 0.5.3 takes the same silent-zero path (no ERC7984ZeroBalance revert) (116ms)
-      ✔ a partly-funded request (balance < stake) is rejected whole: nothing taken (95ms)
+      ✔ a 1-unit wallet requesting 100 cUSDT is accepted as stake 0 and wins exactly 0 (191ms)
+      ✔ never-initialized balance: OZ 0.5.3 takes the same silent-zero path (no ERC7984ZeroBalance revert) (121ms)
+      ✔ a partly-funded request (balance < stake) is rejected whole: nothing taken (89ms)
     silent overflow (FHE arithmetic wraps)
-      ✔ over-cap bet (3,000,000 cUSDT) is refunded in the same tx with lastError=2 and no overflow (150ms)
-      ✔ exactly MAX_STAKE is accepted, MAX_STAKE + 1 unit is refunded (148ms)
+      ✔ over-cap bet (3,000,000 cUSDT) is refunded in the same tx with lastError=2 and no overflow (136ms)
+      ✔ exactly MAX_STAKE is accepted, MAX_STAKE + 1 unit is refunded (150ms)
       ✔ harness: the unclamped product wraps modulo 2^64; the clamped one does not (49ms)
     phantom payouts (reservation at bet time)
-      ✔ a bet whose max win the pool cannot cover is refunded with lastError=3; pool unchanged (252ms)
-      ✔ a covered bet locks exactly its max net win from the free pool (98ms)
+      ✔ a bet whose max win the pool cannot cover is refunded with lastError=3; pool unchanged (241ms)
+      ✔ a covered bet locks exactly its max net win from the free pool (89ms)
       ✔ pool covers bets one by one, then refunds the first uncovered one (no silent payout ever) (379ms)
     settlement amounts
-      ✔ CALM: winning cash-out pays exactly (stake × mult) >> 16 (144ms)
-      ✔ CLASSIC: winning cash-out pays exactly (stake × mult) >> 16 (137ms)
-      ✔ WILD: winning cash-out pays exactly (stake × mult) >> 16 (137ms)
-      ✔ losing round pays 0 and the stake goes to the pool (132ms)
-      ✔ a mine anywhere in a multi-tile reveal kills the round (106ms)
-      ✔ cancel at k=0 refunds the stake exactly (117ms)
-      ✔ quick round settles in one transaction (pull, refund, payout) (126ms)
+      ✔ CALM: winning cash-out pays exactly (stake × mult) >> 16 (119ms)
+      ✔ CLASSIC: winning cash-out pays exactly (stake × mult) >> 16 (123ms)
+      ✔ WILD: winning cash-out pays exactly (stake × mult) >> 16 (127ms)
+      ✔ losing round pays 0 and the stake goes to the pool (110ms)
+      ✔ a mine anywhere in a multi-tile reveal kills the round (91ms)
+      ✔ cancel at k=0 refunds the stake exactly (96ms)
+      ✔ quick round settles in one transaction (pull, refund, payout) (119ms)
     escrow invariant
-      ✔ payout <= stake + locked for random stakes and every (level, k) — 2,400 randomised cases in plaintext (6411ms)
-      ✔ payout <= stake + locked on-chain for a sample of stakes at kMax (265ms)
+      ✔ payout <= stake + locked for random stakes and every (level, k) — 2,400 randomised cases in plaintext (6218ms)
+      ✔ payout <= stake + locked on-chain for a sample of stakes at kMax (256ms)
     house liquidity
-      ✔ owner can withdraw free pool but never escrow; over-withdraw sends 0 (136ms)
-      ✔ only the owner can fund or withdraw; owner can user-decrypt the pool (41ms)
-      ✔ funding with more than the owner holds credits only what actually arrived (54ms)
+      ✔ owner can withdraw free pool but never escrow; over-withdraw sends 0 (134ms)
+      ✔ only the owner can fund or withdraw; owner can user-decrypt the pool (66ms)
+      ✔ funding with more than the owner holds credits only what actually arrived (59ms)
     constant shape
-      ✔ play emits the same transfers whether the bet is accepted or refunded (112ms)
-      ✔ settle always emits exactly one payout transfer, even when it is 0 (139ms)
+      ✔ play emits the same transfers whether the bet is accepted or refunded (110ms)
+      ✔ execution gas and HCU are identical for an accepted and a refunded bet (constant shape) (316ms)
+      ✔ settle always emits exactly one payout transfer, even when it is 0 (95ms)
 
   Invariant fuzz — escrow & balances vs shadow model
-      fuzz action mix: {"err1":132,"quick":88,"play":144,"accepted":48,"reveal":108,"cancel":51,"settle":102,"win":22,"fund":17,"withdraw":15,"loss":67,"keeperSettle":38,"settle(keeper)":38,"play-while-active(revert)":28,"err2":15,"err3":37,"reveal-repeat(revert)":12}
-    ✔ 520 random actions across 10 players keep every invariant (22570ms)
+      fuzz action mix: {"err1":135,"quick":88,"play":144,"accepted":38,"reveal":108,"cancel":51,"settle":102,"loss":65,"fund":17,"withdraw":15,"keeperSettle":38,"settle(keeper)":38,"play-while-active(revert)":28,"err2":22,"err3":37,"win":24,"reveal-repeat(revert)":12}
+    ✔ 520 random actions across 10 players keep every invariant (23016ms)
 
   MinesMath — odds, multipliers, bitmasks
     ✔ CALM: multQ16 matches the published table exactly for every k
@@ -83,22 +85,19 @@
     ✔ max liability fits comfortably in uint64 after the 100 cUSDT clamp
 
   NaiveMines (INTENTIONALLY VULNERABLE control) vs BlindMines
-    ✔ free bet: a 0.000001 cUSDT wallet wins real money from Naive, exactly 0 from Blind (164ms)
-    ✔ free bet: losing costs the attacker nothing on Naive (stake recorded, never pulled) (69ms)
-    ✔ phantom payout: once Naive's pool is drained, a legit winner is 'paid' 0 (95ms)
-    ✔ phantom payout is impossible on Blind: the same win is reserved up front and paid in full (298ms)
-    ✔ silent overflow: Naive's unclamped stake × multiplier wraps (Blind clamps: see money tests) (72ms)
+    ✔ free bet: a 0.000001 cUSDT wallet wins real money from Naive, exactly 0 from Blind (169ms)
+    ✔ free bet: losing costs the attacker nothing on Naive (stake recorded, never pulled) (76ms)
+    ✔ phantom payout: once Naive's pool is drained, a legit winner is 'paid' 0 (107ms)
+    ✔ phantom payout is impossible on Blind: the same win is reserved up front and paid in full (345ms)
+    ✔ silent overflow: Naive's unclamped stake × multiplier wraps (Blind clamps: see money tests) (73ms)
 
   Randomness (MOCK) — board bit statistics
-    ✔ CALM: 10000 boards — per-tile rate, chi-square, adjacent correlation (66163ms)
-    ✔ CLASSIC: 10000 boards — per-tile rate, chi-square, adjacent correlation (56548ms)
-    ✔ WILD: 10000 boards — per-tile rate, chi-square, adjacent correlation (41669ms)
-      randomness report: {"CALM":{"boards":10000,"p":0.125,"observed":0.12467,"overallZ":0.5,"maxTileZ":2.42,"chi2_24dof":25.41,"maxAdjacentCorr":0.02},"CLASSIC":{"boards":10000,"p":0.25,"observed":0.2494,"overallZ":0.69,"maxTileZ":2.08,"chi2_24dof":9.7,"maxAdjacentCorr":0.0259},"WILD":{"boards":10000,"p":0.5,"observed":0.50016,"overallZ":0.16,"maxTileZ":2.48,"chi2_24dof":10.11,"maxAdjacentCorr":0.0295}}
+    ✔ CALM: 10000 boards — per-tile rate, chi-square, adjacent correlation (64855ms)
+    ✔ CLASSIC: 10000 boards — per-tile rate, chi-square, adjacent correlation (50819ms)
+    ✔ WILD: 10000 boards — per-tile rate, chi-square, adjacent correlation (40093ms)
+      randomness report: {"CALM":{"boards":10000,"p":0.125,"observed":0.12527,"overallZ":0.41,"maxTileZ":2.81,"chi2_24dof":22.61,"maxAdjacentCorr":0.0225},"CLASSIC":{"boards":10000,"p":0.25,"observed":0.24851,"overallZ":1.72,"maxTileZ":1.99,"chi2_24dof":21.59,"maxAdjacentCorr":0.017},"WILD":{"boards":10000,"p":0.5,"observed":0.50049,"overallZ":0.49,"maxTileZ":2.06,"chi2_24dof":10.27,"maxAdjacentCorr":0.0172}}
 
 
-  69 passing (3m)
+  71 passing (3m)
 
-
-real	3m28.522s
-user	3m9.602s
-sys	0m21.695s
+EXIT 0

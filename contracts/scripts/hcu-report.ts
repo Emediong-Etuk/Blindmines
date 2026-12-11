@@ -99,6 +99,19 @@ describe("HCU report", function () {
       lines.push("");
     }
     fs.writeFileSync(path.resolve(__dirname, "../../proofs/hcu.md"), lines.join("\n"));
+    fs.writeFileSync(
+      path.resolve(__dirname, "../../proofs/hcu.json"),
+      JSON.stringify(
+        {
+          measuredAt: new Date().toISOString(),
+          source: "pnpm hcu (FHEVM Hardhat mock, fhevm.computeTransactionHCU)",
+          limits: { global: LIMIT_GLOBAL, depth: LIMIT_DEPTH },
+          rows: rows.map((r) => ({ ...r, gas: r.gas.toString() })),
+        },
+        null,
+        2,
+      ),
+    );
     console.log(lines.join("\n"));
   });
 });
