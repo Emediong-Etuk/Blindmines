@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-12-11T19:39:10.072Z",
+  "source": "Etherscan API v2 getsourcecode (chainid 11155111)",
+  "contracts": [
+    {
+      "address": "0xDDd5442Fdd125459a4f27135CD3bC65F8bbb7428",
+      "ContractName": "BlindMines",
+      "CompilerVersion": "v0.8.27+commit.40a35a09",
+      "OptimizationUsed": "1",
+      "Runs": "200",
+      "EVMVersion": "cancun",
+      "LicenseType": "",
+      "ConstructorArguments": "0000000000000000000000004e7b06d78965594eb5ef5414c357ca21e15544910000000000000000000000009aa3de0ec4743b7eddb909a91473a3f7138c4dea",
+      "sourceVerified": true
+    },
+    {
+      "address": "0xacad23EfA09D2f90b21fe2A189e86F0a519c41E0",
+      "ContractName": "NaiveMines",
+      "CompilerVersion": "v0.8.27+commit.40a35a09",
+      "OptimizationUsed": "1",
+      "Runs": "200",
+      "EVMVersion": "cancun",
+      "LicenseType": "",
+      "ConstructorArguments": "0000000000000000000000004e7b06d78965594eb5ef5414c357ca21e15544910000000000000000000000009aa3de0ec4743b7eddb909a91473a3f7138c4dea",
+      "sourceVerified": true
+    }
+  ]
+}

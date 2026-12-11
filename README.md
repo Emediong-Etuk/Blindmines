@@ -3,7 +3,8 @@
 **Confidential Mines on Zama FHEVM.** The board is encrypted on-chain, and nobody (not the player, not the house,
 not us) can decrypt it while the round is live. Payouts can't be faked by ERC-7984's silent-zero transfers.
 
-<!-- GIF: docs/media/quick-round.gif (a 15-second Quick round) -->
+<p align="center"><img src="docs/media/quick-round.gif" width="640" alt="A guest plays a Quick round on Sepolia: pick two tiles, the stake is encrypted, one transaction seals the board, reveals and settles, and the decrypted win is shown"></p>
+<p align="center"><sub>A real guest round on Sepolia (round #144), recorded with <code>web/scripts/record-gif.mjs</code>. The wait for the transaction is sped up 10× and labelled as such.</sub></p>
 
 ## ▶ Live demo: **[SITE_URL](SITE_URL)**: no wallet needed
 
@@ -57,12 +58,12 @@ and every transaction is in [`proofs/sepolia-runs.jsonl`](proofs/sepolia-runs.js
 | Unfunded bets can't win | 0.000001-cUSDT wallet, 20 Quick rounds × 100 cUSDT: **Naive +197.999572 · Blind 0** | [`exploit-results.json`](proofs/exploit-results.json) |
 | Wins can't silently pay 0 | Drained pool, honest winner: **Naive 1 of 1 won rounds paid 0 · Blind 0 silent payouts** | same, `phantomPayouts` |
 | Uncovered bets are refunded in the same tx | 10 cUSDT bet vs a 500 free pool: accepted 0, `lastError = 3`, balance change 0 ([tx](https://sepolia.etherscan.io/tx/0xebe536227df2ab30788fb2881ae9fd033106ffdeeeae336b448723c1da410ef4)) | same, `uncoveredBetRefund` |
-| Nobody can decrypt a live board | _pending: ACL reads for player, owner, keeper, deployer on every live board_ | `audit-report.json` |
-| Odds are exactly as advertised | RTP 99.00 % at every k (integer Q16 table on-chain); observed mine rate _pending_ | `stats.md` |
+| Nobody can decrypt a live board | **144 of 144 boards**: every ACL grant on the board handle went to the game contract only; 576 live ACL reads (player, owner, deployer, token) all false | [`audit-report.json`](proofs/audit-report.json) |
+| Odds are as advertised | RTP 99.00 % at every k (integer Q16 table on-chain). Observed over 144 KMS-attested boards: CALM 12.24 % (p 12.5 %), WILD 50.82 % (p 50 %) inside their 95 % intervals; **CLASSIC 29.13 % (p 25 %, 32 boards) is outside**, see [limitations](#honest-limitations) | [`stats.md`](proofs/stats.md) |
 | Reveal cost is constant | 140,002 HCU for 1 tile and for 10 tiles | [`hcu.md`](proofs/hcu.md) |
 | A Quick round fits in one tx | 4,275,322–4,387,322 HCU global (≤ 21.9 % of 20M), 1,857,000 depth (37.1 % of 5M) | [`hcu.md`](proofs/hcu.md) |
 | Usable latency on Sepolia | _pending: click → result p50 / p95_ | `latency.md` |
-| Every settled round verifies | _pending: `pnpm verify` over all rounds_ | `audit-report.md` |
+| Every settled round verifies | `pnpm verify` with no wallet: **144 PASS · 0 PENDING · 0 FAIL** (sealed, ACL, publish delay, KMS proof, outcome, payout) | [`audit-report.md`](proofs/audit-report.md) |
 
 ## Run it in 5 minutes
 
@@ -90,6 +91,7 @@ Requirements: Node 22, pnpm 10.
 | NaiveMines (intentionally vulnerable control) | [`0xacad23EfA09D2f90b21fe2A189e86F0a519c41E0`](https://sepolia.etherscan.io/address/0xacad23EfA09D2f90b21fe2A189e86F0a519c41E0#code) | [`0x3e787621…`](https://sepolia.etherscan.io/tx/0x3e787621a2d9f65c31bb9fcdae36e1f892979690c069626453156f805e422eb6) (block 12315184) |
 | cUSDTMock (Zama, ERC-7984) | [`0x4E7B06D78965594eB5EF5414c357ca21E1554491`](https://sepolia.etherscan.io/address/0x4E7B06D78965594eB5EF5414c357ca21E1554491) | n/a |
 
+Both game contracts are **source-verified on Etherscan** (links above, `#code`; [`proofs/etherscan/verified.json`](proofs/etherscan/verified.json)).
 Compiler: solc 0.8.27, `cancun`, optimizer 200 runs. Full record: [`proofs/deployments.json`](proofs/deployments.json).
 House pool funded with 5,000,000 cUSDT (BlindMines) and 2,000 cUSDT (NaiveMines).
 
@@ -148,7 +150,7 @@ Threats and mitigations: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 | Contracts (Hardhat + FHEVM mock) | 71 passing; **100 %** lines, branches and functions on BlindMines, MinesCore, MinesMath, MinesBoard ([`coverage.md`](proofs/coverage.md)) |
 | Invariant fuzz | game balance = pool + Σ(stake + reservation) after every random action |
 | Sepolia exploit replay | see Proof above |
-| Sepolia end-to-end | _pending_ |
+| Sepolia end-to-end | 10 players at once, 64 rounds (Quick, cash-out, cancel, until-mine, idle → keeper, unfunded, over-cap): **64 pass, 0 fail**; the keeper then published and attested every board ([`sepolia-e2e.txt`](proofs/sepolia-e2e.txt)) |
 | Web unit tests (Vitest) | 21 passing, including onboarding abuse (bursts, per-IP caps, daily budget, kill switch, retries) |
 | Browser (Playwright + axe, desktop + Pixel 7) | 38 passing, WCAG 2.1 AA (no serious/critical violations) |
 | Slither | 0 high; every finding explained ([`slither.txt`](proofs/slither.txt)) |
@@ -164,6 +166,10 @@ Full report: [`docs/TESTING_REPORT.md`](docs/TESTING_REPORT.md).
 - **Win/lose is private for ≈ 19 minutes**, then the board is published. Amounts stay private forever.
 - **Pool probing:** a player learns 1 bit per bet about pool coverage (accepted or refunded), so many probing bets
   could coarsely estimate the house pool.
+- **CLASSIC's observed mine rate is high so far:** 233 mines on 800 tiles (29.13 %, 32 boards) against p = 25 %,
+  outside the 95 % interval (z = 2.7; with three levels, about a 2 % chance by luck). CALM and WILD are inside. The
+  generator ANDs independent `FHE.randEuint32` words and CALM, which ANDs three of them, is on target, so we read it
+  as noise on a small sample, but the data can't rule out a randomness problem yet. `/verify` keeps the live count.
 - **Independent mines:** each tile is a mine independently, so the mine count varies per board. This is deliberate,
   for exact power-of-two odds, unlike fixed-count Mines.
 - **Sepolia latency:** _pending: measured p50 / p95_.

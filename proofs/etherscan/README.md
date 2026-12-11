@@ -1,4 +1,12 @@
-# Etherscan verification inputs
+# Etherscan verification
+
+**Both contracts are verified** (2026-12-11, `hardhat verify --network sepolia`):
+[BlindMines](https://sepolia.etherscan.io/address/0xDDd5442Fdd125459a4f27135CD3bC65F8bbb7428#code) ·
+[NaiveMines](https://sepolia.etherscan.io/address/0xacad23EfA09D2f90b21fe2A189e86F0a519c41E0#code).
+`verified.json` is Etherscan's own answer (API v2 `getsourcecode`): contract name, solc v0.8.27, optimizer 200,
+`cancun`, constructor arguments.
+
+## Inputs
 
 `standard-input.json` is the exact Solidity standard-JSON input that hardhat-deploy compiled for the Sepolia deployment
 (`contracts/deployments/sepolia/solcInputs/e177cda400937773d98fb34dc178615b.json`). Recompiling it with solc 0.8.27

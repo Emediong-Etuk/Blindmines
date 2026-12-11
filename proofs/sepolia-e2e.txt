@@ -1,0 +1,387 @@
+# pnpm sepolia:e2e — console output (Sepolia, 2026-12-11)
+# Part 1: the 64-round play phase and the first keeper pass. The keeper pass stopped on a public-RPC archive
+# refusal (TESTING_REPORT §8 #26); part 2 resumed it with E2E_FINALIZE_ONLY=1. Every tx is in sepolia-runs.jsonl.
+
+[SEPOLIA] e2e: 64 rounds, 10 players on 0xDDd5442Fdd125459a4f27135CD3bC65F8bbb7428
+  [retry 1/4] cusdt.wrap: execution reverted
+  [p0] settling its round #64 left over from an interrupted run
+  [p5] settling its round #76 left over from an interrupted run
+  [p3] settling its round #69 left over from an interrupted run
+  [p6] settling its round #71 left over from an interrupted run
+  [p0] #77 quick L0 k=7 stake=1 payout=2.521026
+  [p4] #81 quick L1 k=1 stake=1 payout=1.319992
+  [p9] #79 overcap req=150 lastError=2 balance 400→400
+  [p2] #85 quick L2 k=1 stake=10 payout=0
+  [p0] #84 quick L1 k=5 stake=10 payout=0
+  [p7] #87 quick L1 k=2 stake=25 payout=43.999862
+  [p4] #89 quick L2 k=2 stake=10 payout=39.599914
+  [p5] #83 cancel → 5
+  [p9] #88 quick L1 k=8 stake=25 payout=0
+  [p2] #91 quick L0 k=7 stake=1 payout=2.521026
+  [p1] #78 cashout L1 mine after 3
+  [p8] #80 cashout L0 mine after 2
+  [p4] #92 quick L0 k=4 stake=1 payout=1.688888
+  [p6] #86 cashout L0 mine after 2
+  [p7] #94 cancel → 5
+  [p2] #95 quick L1 k=1 stake=10 payout=0
+  [p9] #96 cancel → 5
+  [p8] #97 quick L1 k=5 stake=1 payout=0
+  [p4] #99 quick L1 k=1 stake=10 payout=13.19992
+  [p1] #98 unfunded req=402.733322 lastError=1 balance 401.733322→401.733322
+  [p6] #100 quick L1 k=4 stake=1 payout=0
+  [p8] #102 quick L2 k=5 stake=10 payout=0
+  [p5] #93 untilMine L0 mine after 3
+  [p0] #90 cashout L0 mine after 4
+  [p3] #82 untilMine L0 mine after 5
+  [p6] #107 quick L2 k=6 stake=10 payout=0
+  [p7] #101 untilMine L0 mine after 1
+  [p1] #106 overcap req=150 lastError=2 balance 401.733322→401.733322
+  [p8] #108 quick L0 k=5 stake=1 payout=0
+  [p2] #103 cashout L0 mine after 3
+  [p6] #110 quick L0 k=4 stake=1 payout=1.688888
+  [p0] #112 quick L1 k=8 stake=1 payout=0
+  [p8] #113 quick L1 k=3 stake=10 payout=0
+  [p1] #114 quick L1 k=5 stake=25 payout=0
+  [p2] #116 quick L1 k=7 stake=1 payout=0
+  [p4] #105 cashout L0 mine after 5
+  [p0] #117 quick L2 k=6 stake=10 payout=0
+  [p6] #118 quick L1 k=3 stake=10 payout=0
+  [p7] #115 cashout L1 mine after 3
+  [p3] #111 cashout L1 k=7 → 37.083053
+  [p8] #119 idle L2 (left for the keeper)
+  [p5] #109 cashout L1 k=5 → 20.859222
+  [p0] #121 quick L0 k=8 stake=1 payout=0
+  [p1] #120 cancel → 5
+  [p2] #122 quick L2 k=2 stake=10 payout=0
+  [p4] #123 idle L2 (left for the keeper)
+  [p9] #104 untilMine L0 mine after 5
+  [p6] #124 idle L2 (left for the keeper)
+  [p7] #125 unfunded req=389.999862 lastError=1 balance 388.999862→388.999862
+  [p2] #126 idle L2 (left for the keeper)
+  [p0] #127 idle L2 (left for the keeper)
+  [p3] #129 unfunded req=440.40956 lastError=1 balance 439.40956→439.40956
+  [p5] #128 unfunded req=416.859222 lastError=1 balance 415.859222→415.859222
+  [p7] #132 overcap req=150 lastError=2 balance 388.999862→388.999862
+  [p5] #133 overcap req=150 lastError=2 balance 415.859222→415.859222
+  [p3] #134 overcap req=150 lastError=2 balance 439.40956→439.40956
+  [p1] #130 untilMine L0 mine after 2
+  [p5] #135 quick L1 k=3 stake=25 payout=0
+  [p9] #131 cashout L1 mine after 4
+  [p3] #136 quick L1 k=3 stake=25 payout=58.66661
+  [p9] #139 unfunded req=346 lastError=1 balance 345→345
+  [p3] #138 cancel → 5
+  [p1] #137 cashout L1 mine after 2
+  [retry 1/4] BlindMines.reveal: execution reverted
+  [p3] #140 untilMine L0 k=6 → 55.147552
+play phase done in 15.4 min; 123 latency samples
+  keeper publishBoard #1 ok
+  keeper publishBoard #2 ok
+  keeper publishBoard #3 ok
+  keeper publishBoard #4 ok
+  keeper publishBoard #5 ok
+  keeper publishBoard #6 ok
+  keeper publishBoard #7 ok
+  keeper publishBoard #8 ok
+  keeper publishBoard #9 ok
+  keeper publishBoard #10 ok
+  keeper publishBoard #11 ok
+  keeper publishBoard #12 ok
+  keeper publishBoard #13 ok
+  keeper publishBoard #14 ok
+  keeper publishBoard #15 ok
+  keeper publishBoard #16 ok
+  keeper publishBoard #17 ok
+  keeper publishBoard #18 ok
+  keeper publishBoard #19 ok
+  keeper publishBoard #20 ok
+  keeper publishBoard #21 ok
+  keeper publishBoard #22 ok
+  keeper publishBoard #23 ok
+  keeper publishBoard #24 ok
+  keeper publishBoard #25 ok
+  keeper publishBoard #26 ok
+  keeper publishBoard #27 ok
+  keeper publishBoard #28 ok
+  keeper publishBoard #29 ok
+  keeper publishBoard #30 ok
+  keeper publishBoard #31 ok
+  keeper publishBoard #32 ok
+  keeper publishBoard #33 ok
+  keeper publishBoard #34 ok
+  keeper publishBoard #35 ok
+  keeper publishBoard #36 ok
+  keeper publishBoard #37 ok
+  keeper publishBoard #38 ok
+  keeper publishBoard #39 ok
+  keeper publishBoard #40 ok
+  keeper publishBoard #41 ok
+  keeper publishBoard #42 ok
+  keeper publishBoard #43 ok
+  keeper publishBoard #44 ok
+  keeper publishBoard #45 ok
+  keeper publishBoard #46 ok
+  keeper publishBoard #47 ok
+  keeper publishBoard #48 ok
+  keeper publishBoard #49 ok
+  keeper publishBoard #50 ok
+  keeper publishBoard #51 ok
+  keeper publishBoard #52 ok
+  keeper publishBoard #53 ok
+  keeper publishBoard #54 ok
+  keeper publishBoard #55 ok
+  keeper publishBoard #56 ok
+  keeper publishBoard #57 ok
+  keeper publishBoard #58 ok
+  keeper publishBoard #59 ok
+  keeper publishBoard #60 ok
+  keeper publishBoard #61 ok
+  keeper publishBoard #62 ok
+  keeper publishBoard #63 ok
+  keeper publishBoard #65 ok
+  keeper publishBoard #66 ok
+  keeper publishBoard #67 ok
+  keeper publishBoard #68 ok
+  keeper publishBoard #70 ok
+  keeper publishBoard #72 ok
+  keeper publishBoard #73 ok
+  keeper publishBoard #74 ok
+  keeper publishBoard #75 ok
+keeper pass 0: 72 action(s), 140 round(s) not attested yet
+  keeper attestBoard #1 ok
+  keeper attestBoard #2 ok
+  keeper attestBoard #3 ok
+  keeper attestBoard #4 ok
+  keeper attestBoard #5 ok
+  keeper attestBoard #6 ok
+  keeper attestBoard #7 ok
+  keeper attestBoard #8 ok
+  keeper attestBoard #9 ok
+  keeper attestBoard #10 ok
+  keeper attestBoard #11 ok
+  keeper attestBoard #12 ok
+  keeper attestBoard #13 ok
+  keeper attestBoard #14 ok
+  keeper attestBoard #15 ok
+  keeper attestBoard #16 ok
+  keeper attestBoard #17 ok
+  keeper attestBoard #18 ok
+  keeper attestBoard #19 ok
+  keeper attestBoard #20 ok
+  keeper attestBoard #21 ok
+  keeper attestBoard #22 ok
+  keeper attestBoard #23 ok
+  keeper attestBoard #24 ok
+  keeper attestBoard #25 ok
+  keeper attestBoard #26 ok
+  keeper attestBoard #27 ok
+  keeper attestBoard #28 ok
+  keeper attestBoard #29 ok
+  keeper attestBoard #30 ok
+  keeper attestBoard #31 ok
+  keeper attestBoard #32 ok
+  keeper attestBoard #33 ok
+  keeper attestBoard #34 ok
+  keeper attestBoard #35 ok
+  keeper attestBoard #36 ok
+  keeper attestBoard #37 ok
+  keeper attestBoard #38 ok
+  keeper attestBoard #39 ok
+  keeper attestBoard #40 ok
+  keeper attestBoard #41 ok
+  keeper attestBoard #42 ok
+  keeper attestBoard #43 ok
+  keeper attestBoard #44 ok
+  keeper attestBoard #45 ok
+  keeper attestBoard #46 ok
+  keeper attestBoard #47 ok
+  keeper attestBoard #48 ok
+  keeper attestBoard #49 ok
+  keeper attestBoard #50 ok
+  keeper attestBoard #51 ok
+  keeper attestBoard #52 ok
+  keeper attestBoard #53 ok
+  keeper attestBoard #54 ok
+  keeper attestBoard #55 ok
+  keeper attestBoard #56 ok
+  keeper attestBoard #57 ok
+  keeper attestBoard #58 ok
+  keeper attestBoard #59 ok
+  keeper attestBoard #60 ok
+  keeper attestBoard #61 ok
+  keeper attestBoard #62 ok
+  keeper attestBoard #63 ok
+  keeper publishBoard #64 ok
+  keeper attestBoard #65 ok
+  keeper attestBoard #66 ok
+  keeper attestBoard #67 ok
+  keeper attestBoard #68 ok
+  keeper publishBoard #69 ok
+  keeper attestBoard #70 ok
+  keeper publishBoard #71 ok
+  keeper attestBoard #72 ok
+  keeper attestBoard #73 ok
+  keeper attestBoard #74 ok
+  keeper attestBoard #75 ok
+  keeper publishBoard #76 ok
+  keeper publishBoard #77 ok
+  keeper publishBoard #78 ok
+  keeper publishBoard #79 ok
+  keeper publishBoard #80 ok
+  keeper publishBoard #81 ok
+  keeper publishBoard #82 ok
+  keeper publishBoard #83 ok
+  keeper publishBoard #84 ok
+  keeper publishBoard #85 ok
+  keeper publishBoard #86 ok
+  keeper publishBoard #87 ok
+  keeper publishBoard #88 ok
+  keeper publishBoard #89 ok
+  keeper publishBoard #90 ok
+  keeper publishBoard #91 ok
+  keeper publishBoard #92 ok
+  keeper publishBoard #93 ok
+  keeper publishBoard #94 ok
+  keeper publishBoard #95 ok
+  keeper publishBoard #96 ok
+  keeper publishBoard #97 ok
+  keeper publishBoard #98 ok
+  keeper publishBoard #99 ok
+  keeper publishBoard #100 ok
+ProviderError: Archive requests require a personal token. (stack trace omitted)
+
+# Part 2: E2E_FINALIZE_ONLY=1 pnpm sepolia:e2e
+[SEPOLIA] e2e: finalize only on 0xDDd5442Fdd125459a4f27135CD3bC65F8bbb7428
+  keeper attestBoard #64 ok
+  keeper attestBoard #69 ok
+  keeper attestBoard #71 ok
+  keeper attestBoard #76 ok
+  keeper attestBoard #77 ok
+  keeper attestBoard #78 ok
+  keeper attestBoard #79 ok
+  keeper attestBoard #80 ok
+  keeper attestBoard #81 ok
+  keeper attestBoard #82 ok
+  keeper attestBoard #83 ok
+  keeper attestBoard #84 ok
+  keeper attestBoard #85 ok
+  keeper attestBoard #86 ok
+  keeper attestBoard #87 ok
+  keeper attestBoard #88 ok
+  keeper attestBoard #89 ok
+  keeper attestBoard #90 ok
+  keeper attestBoard #91 ok
+  keeper attestBoard #92 ok
+  keeper attestBoard #93 ok
+  keeper attestBoard #94 ok
+  keeper attestBoard #95 ok
+  keeper attestBoard #96 ok
+  keeper attestBoard #97 ok
+  keeper attestBoard #98 ok
+  keeper attestBoard #99 ok
+  keeper attestBoard #100 ok
+  keeper publishBoard #101 ok
+  keeper publishBoard #102 ok
+  keeper publishBoard #103 ok
+  keeper publishBoard #104 ok
+  keeper publishBoard #105 ok
+  keeper publishBoard #106 ok
+  keeper publishBoard #107 ok
+  keeper publishBoard #108 ok
+  keeper publishBoard #109 ok
+  keeper publishBoard #110 ok
+  keeper publishBoard #111 ok
+  keeper publishBoard #112 ok
+  keeper publishBoard #113 ok
+  keeper publishBoard #114 ok
+  keeper publishBoard #115 ok
+  keeper publishBoard #116 ok
+  keeper publishBoard #117 ok
+  keeper publishBoard #118 ok
+  keeper settle #119 ok
+  keeper publishBoard #120 ok
+  keeper publishBoard #121 ok
+  keeper publishBoard #122 ok
+  keeper settle #123 ok
+  keeper settle #124 ok
+  keeper publishBoard #125 ok
+  keeper settle #126 ok
+  keeper settle #127 ok
+  keeper publishBoard #128 ok
+  keeper publishBoard #129 ok
+  keeper publishBoard #130 ok
+  keeper publishBoard #131 ok
+  keeper publishBoard #132 ok
+  keeper publishBoard #133 ok
+  keeper publishBoard #134 ok
+  keeper publishBoard #135 ok
+  keeper publishBoard #136 ok
+  keeper publishBoard #137 ok
+  keeper publishBoard #138 ok
+  keeper publishBoard #139 ok
+  keeper publishBoard #140 ok
+keeper pass 0: 68 action(s), 42 round(s) not attested yet
+  keeper attestBoard #101 ok
+  keeper attestBoard #102 ok
+  keeper attestBoard #103 ok
+  keeper attestBoard #104 ok
+  keeper attestBoard #105 ok
+  keeper attestBoard #106 ok
+  keeper attestBoard #107 ok
+  keeper attestBoard #108 ok
+  keeper attestBoard #109 ok
+  keeper attestBoard #110 ok
+  keeper attestBoard #111 ok
+  keeper attestBoard #112 ok
+  keeper attestBoard #113 ok
+  keeper attestBoard #114 ok
+  keeper attestBoard #115 ok
+  keeper attestBoard #116 ok
+  keeper attestBoard #117 ok
+  keeper attestBoard #118 ok
+  keeper attestBoard #120 ok
+  keeper attestBoard #121 ok
+  keeper attestBoard #122 ok
+  keeper attestBoard #125 ok
+  keeper attestBoard #128 ok
+  keeper attestBoard #129 ok
+  keeper attestBoard #130 ok
+  keeper attestBoard #131 ok
+  keeper attestBoard #132 ok
+  keeper attestBoard #133 ok
+  keeper attestBoard #134 ok
+  keeper attestBoard #135 ok
+  keeper attestBoard #136 ok
+  keeper attestBoard #137 ok
+  keeper attestBoard #138 ok
+  keeper attestBoard #139 ok
+  keeper attestBoard #140 ok
+keeper pass 1: 35 action(s), 9 round(s) not attested yet
+keeper pass 2: 0 action(s), 9 round(s) not attested yet
+keeper pass 3: 0 action(s), 9 round(s) not attested yet
+keeper pass 4: 0 action(s), 9 round(s) not attested yet
+  keeper publishBoard #119 ok
+keeper pass 5: 1 action(s), 9 round(s) not attested yet
+  keeper attestBoard #119 ok
+  keeper publishBoard #123 ok
+  keeper publishBoard #124 ok
+  keeper publishBoard #126 ok
+  keeper publishBoard #127 ok
+  keeper publishBoard #141 ok
+keeper pass 6: 6 action(s), 8 round(s) not attested yet
+  keeper attestBoard #123 ok
+  keeper attestBoard #124 ok
+  keeper attestBoard #126 ok
+  keeper attestBoard #127 ok
+  keeper attestBoard #141 ok
+  keeper publishBoard #142 ok
+keeper pass 7: 6 action(s), 3 round(s) not attested yet
+  keeper attestBoard #142 ok
+  keeper publishBoard #143 ok
+keeper pass 8: 2 action(s), 2 round(s) not attested yet
+  keeper attestBoard #143 ok
+keeper pass 9: 1 action(s), 1 round(s) not attested yet
+  keeper publishBoard #144 ok
+keeper pass 10: 1 action(s), 1 round(s) not attested yet
+  keeper attestBoard #144 ok
+keeper pass 11: 1 action(s), 0 round(s) not attested yet
+EXIT 0

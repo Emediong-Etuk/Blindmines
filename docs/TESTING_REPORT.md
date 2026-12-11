@@ -2,10 +2,10 @@
 
 Every number below comes from a file in [`/proofs`](../proofs), and every one of those files was written by a script
 in this repository. Numbers labelled **MOCK** come from the FHEVM Hardhat mock (or `hardhat node` on localhost): they
-prove the code paths and scripts, not Sepolia behaviour. Sepolia sections are marked **PENDING** until the
-contracts are deployed (see §9).
+prove the code paths and scripts, not Sepolia behaviour. Everything else was measured on Ethereum Sepolia against the
+deployed contracts in [`proofs/deployments.json`](../proofs/deployments.json).
 
-Status as of 2026-12-11 (Day 1–2 of the build).
+Status as of 2026-12-11.
 
 ## 1. Summary
 
@@ -21,13 +21,16 @@ Status as of 2026-12-11 (Day 1–2 of the build).
 | Shared rules and audit library (Vitest) | Node | 18 | pass | 0.2 s | `shared/test/*` |
 | Web unit tests (Vitest): tiles, errors, relayer proxy, budget | Node | 14 | pass | 0.5 s | `web/test/*` |
 | Load & abuse on `/api/onboard` (Vitest, sponsor mocked): bursts, per-IP cap, daily budget, kill switch, fail-closed, retry | Node | 7 | pass | 0.4 s | `web/test/onboard-abuse.test.ts` |
-| 10 concurrent guest players | Sepolia | — | **PENDING** | — | §9 |
 | Web E2E + axe (Playwright), desktop and Pixel 7 | local production build | 38 | pass | 58 s | `web/e2e/*` |
 | ACL guard: no `FHE.allow*` on a board handle | static | 1 | pass | — | `contracts/scripts/check-no-board-allow.mjs` |
 | Slither 0.11.3 | static | 74 results | 0 High (dispositions in §7) | — | `proofs/slither.txt` |
 | solhint | static | — | 0 errors, 97 warnings | — | `pnpm lint:sol` |
 | Exploit replay (Naive vs Blind) | Sepolia | 20 + 20 unfunded bets, 2 honest winners, 1 uncovered bet | done | ~55 min | §3 |
-| Sepolia integration (`sepolia:e2e`, verify, stats, latency) | Sepolia | — | **PENDING** | — | §9 |
+| Sepolia end-to-end (`sepolia:e2e`): 10 players at once, 64 rounds covering Quick, Classic cash-out, cancel, play-until-mine, idle (settled by the keeper after 30 min), unfunded and over-cap bets, then the keeper publishes and attests every board | Sepolia | 64 rounds | **64 pass, 0 fail** | 15.4 min play + keeper | `proofs/sepolia-e2e.txt`, `proofs/sepolia-runs.jsonl` |
+| `pnpm verify` (no wallet): every round re-checked from chain data and the relayer | Sepolia | 144 rounds | **144 PASS, 0 PENDING, 0 FAIL** | 6 min 54 s | `proofs/audit-report.{json,md}` |
+| `pnpm stats`: mine rates, per-tile χ², survival per k over attested boards | Sepolia | 144 boards | 2 of 3 mine-rate intervals contain p (see §6) | 41 s | `proofs/stats.{json,md}` |
+| Browser test of a real guest round from the landing page (reload during funding, CALM Quick round, win paid) | Sepolia, local dev server | 1 | pass | 54 s | §8 #32 |
+| Lighthouse, 6 pages × mobile and desktop, median of 3 | local production build | 12 | see §10 | — | `proofs/lighthouse.{json,md}` |
 
 CI (`.github/workflows/ci.yml`) runs the ACL guard, solhint, compile, the contract tests (2,000 random boards per level
 to keep CI short), Slither, the shared and web unit tests, typecheck, lint, the production build, the client-bundle
@@ -107,7 +110,22 @@ exactly, including the token's own). Limits per transaction: 20,000,000 HCU glob
   "execution gas and HCU are identical for an accepted and a refunded bet" checks this, so cost does not reveal
   whether a bet was accepted.
 - The worst case, a Quick round at kMax, uses 37.1 % of the depth limit, so every round fits in one transaction.
-- **Gas on Sepolia: PENDING** (`proofs/sepolia-runs.jsonl` will record `gasUsed` for every scripted transaction).
+**Gas on Sepolia** (receipts in `proofs/sepolia-runs.jsonl`, 750 transactions; min–max, median):
+
+| Transaction | n | Gas used | Median |
+|---|---:|---|---:|
+| `play`, Quick (funded) | 35 | 6,552,246 – 6,813,505 | 6,688,124 |
+| `play`, Quick, **unfunded** (accepted as a zero stake) | 51 | 6,552,234 – 6,758,078 | 6,660,158 |
+| `play`, Quick, over the stake cap | 7 | 6,607,617 – 6,813,445 | 6,715,541 |
+| `play`, Classic mode (bet only) | 38 | 4,444,864 – 4,678,528 | 4,500,194 |
+| `reveal` | 54 | 638,551 – 736,533 | 736,471 |
+| `settle` (cash-out, cancel, mine, idle) | 40 | 1,755,028 – 1,756,039 | 1,755,995 |
+| `publishBoard` | 144 | 166,190 | 166,190 |
+| `attestBoard` (KMS `checkSignatures` + stats) | 144 | 401,333 – 608,128 | 411,776 |
+| NaiveMines `play` (same Quick round, no escrow) | 46 | 4,860,635 – 4,860,683 | 4,860,671 |
+
+Funded, unfunded and over-cap Quick rounds land in the same gas range, so gas does not reveal whether a bet was
+accepted. Sepolia gas is higher than the mock's because the FHEVM executor and ACL calls are real contract calls.
 
 ## 5. Latency
 
@@ -129,13 +147,34 @@ pipeline works. There is no real relayer or block time behind them, so they are 
 
 Thresholds: per-tile z < 4.5, overall z < 4, χ² < 51.18 (p = 0.001 at 24 dof), |correlation| < 4.5/√N. All pass.
 
-**Sepolia: PENDING.** `pnpm stats` reads every attested board on-chain and writes per-level mine rates with 95 %
-Wilson intervals, χ² per-tile uniformity and survival per k. A MOCK dry run over 71 boards is in
-`proofs/local/stats.md`. In that run, all 3 mine-rate intervals contain p, and 2 of the 18 survival intervals
-miss the expected (1-p)^k: CALM k = 1 (8 wins in 13 rounds against 87.5 %) and WILD k = 5 (1 win in 2 rounds
-against 3.1 %). Three caveats apply. With 18 intervals at 95 %, about one miss is expected by chance. The rounds are
-not an independent sample: the exploit script's phantom-payout sequence stops at its first win, which biases the
-outcomes. And the mock's entropy is not the network's. The Sepolia run will produce the same table from real rounds.
+**Sepolia** (`pnpm stats` and `pnpm verify` over all **144 attested boards**, every tile of every board, read and
+KMS-verified on-chain; `proofs/stats.md`, `proofs/audit-report.md`):
+
+| Level | p | Boards | Tiles | Mines | Observed | 95 % Wilson CI | p inside? | Per-tile χ² (24 dof) |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| CALM | 0.125 | 34 | 850 | 104 | 12.24 % | 10.20 – 14.61 % | yes | 24.37 (p = 0.44) |
+| CLASSIC | 0.25 | 32 | 800 | 233 | 29.13 % | 26.08 – 32.37 % | **no** | 40.63 (p = 0.018) |
+| WILD | 0.5 | 78 | 1,950 | 991 | 50.82 % | 48.60 – 53.04 % | yes | 13.79 (p = 0.95) |
+
+**CLASSIC is outside its interval, and we report it as measured.** It is 233 mines where 200 were expected
+(z = 2.70, two-sided p ≈ 0.007 for that level; the chance that at least one of three levels is this far out is about
+2 %). What we checked:
+- The excess is spread over the boards: per-board mine counts run from 2 to 11 (mean 7.3, expected 6.25), no bit
+  above tile 24 is ever set, and no tile is stuck (per-tile counts 2 to 18 of 32).
+- A CLASSIC board is the AND of two `FHE.randEuint32` words (`MinesBoard.sol`). If two words in one transaction were
+  correlated, the AND would be biased upwards, but CALM, the AND of **three** words in the same way, comes out at
+  12.24 % against 12.5 %, and WILD (one word) at 50.82 %.
+- The board is drawn in the bet transaction before any player choice, and every round's board is counted, so the
+  scenario mix (play-until-mine, cash-out) cannot select boards.
+
+Our reading is sampling noise on a small sample (32 boards), but 32 boards cannot rule out a problem in the network's
+randomness; more CLASSIC rounds will tighten it, and `/verify` recomputes the table live from the chain. The 10,000
+mock boards per level above pass every test, but the mock's entropy is not the network's.
+
+**Survival per revealed-tile count k** is in `proofs/stats.md` (21 cells); 2 miss (CALM k = 3 and k = 5, 0 wins of 4
+each). Those cells are dominated by the e2e "play until a mine" scenario, which by construction keeps revealing until
+it loses, so survival per k is biased in this data set and is not a test of the odds. The board-level mine rate
+above is not affected by that choice.
 
 ## 7. Static analysis
 
@@ -204,6 +243,8 @@ Latest run: 215 files, 0 hits.
 | 29 | Same test | The SDK's encrypt worker probes `fetch("data:…")`, which the CSP blocked (console error). | `data:` allowed in `connect-src` (it cannot reach any host). |
 | 30 | Recording the README GIF (guest Quick round) | After a round ended, the multiplier panel kept the previous round's level and click count (it showed 2.3467× on a fresh CALM pick). | The panel takes level and clicks from the round only while it is ACTIVE, otherwise from the player's current picks. |
 | 31 | Same recording | Right after settle, the page re-read the round from the load-balanced public RPC at `latest` and one node was behind: it returned an empty round, so the board went blank and the result read "→ 0 cUSDT" although round #143 had settled on-chain with tiles 7 and 13 open. | After every receipt the client pins reads to that block (`blockNumber`) for 30 s and retries a lagging node up to 5 times. Re-recorded: the last frame shows the win, both tiles and the new balance. |
+| 32 | Browser test from the landing page (reload while funding) | A guest who reloaded or left the page while `/api/onboard` was running kept a burner with no "funded" mark, so setup never started and the play page said "Finishing setup…" forever. (The grant itself still arrives: the server finishes it.) | On restore, a burner without the mark is checked on chain (ETH, then a cUSDT balance) for up to 2 minutes, then marked funded; with no ETH after a minute the retry card is shown. Re-test: reload 6 s into funding, Funding ✓ after the reload, CALM Quick round won and paid. |
+| 33 | Lighthouse, mobile | Landing page Performance 67 (LCP 4.6 s, TBT 630 ms): every page shipped the Zama SDK and relayer client (~760 KB), wagmi/RainbowKit/WalletConnect (~290 KB), driver.js and all of framer-motion before first paint. | The Zama SDK loads on first encrypt/decrypt; the wallet stack loads on `/play`, `/lab`, `/verify/[id]`, for returning visitors or on first input (a light context serves the page until then); driver.js when a tour step shows; framer-motion's features after paint (`LazyMotion`); viem for the live stats after paint. Landing JS 1,495 KB → 919 KB (uncompressed); mobile Performance 91 (median of 3). |
 
 ## 9. Known limitations
 
