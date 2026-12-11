@@ -362,6 +362,30 @@ describe("BlindMines — silent-zero defences and money flows", function () {
       expect(good.rc.logs.length).to.eq(bad.rc.logs.length);
     });
 
+    it("execution gas and HCU are identical for an accepted and a refunded bet (constant shape)", async function () {
+      // Gas may depend on public storage state (cold vs warm slots) but never on encrypted values. A warm-up round
+      // absorbs first-write costs; calldata cost is subtracted because ciphertext bytes are random.
+      const [w, p1, p2] = [ctx.others[5], ctx.others[3], ctx.others[4]];
+      for (const [who, amt] of [[w, cUSDT(50)], [p1, cUSDT(50)], [p2, 1n]] as const) {
+        await giveCUSDT(ctx, who, amt);
+        await approveGame(ctx, who, ctx.gameAddr);
+      }
+      const warm = await play(ctx.game, w, cUSDT(10), Level.WILD);
+      await (await ctx.game.connect(w).settle(warm.roundId)).wait();
+      const a = await play(ctx.game, p1, cUSDT(10), Level.WILD);
+      const b = await play(ctx.game, p2, cUSDT(10), Level.WILD);
+      expect(await peek64((await ctx.game.getRound(a.roundId)).stake)).to.eq(cUSDT(10));
+      expect(await peek64((await ctx.game.getRound(b.roundId)).stake)).to.eq(0n);
+      expect(await execGas(a.rc)).to.eq(await execGas(b.rc));
+      const ha = fhevm.computeTransactionHCU(a.rc);
+      const hb = fhevm.computeTransactionHCU(b.rc);
+      expect(ha.globalHCU).to.eq(hb.globalHCU);
+      expect(ha.maxHCUDepth).to.eq(hb.maxHCUDepth);
+      const ra = await (await ctx.game.connect(p1).settle(a.roundId)).wait();
+      const rb = await (await ctx.game.connect(p2).settle(b.roundId)).wait();
+      expect(await execGas(ra!)).to.eq(await execGas(rb!));
+    });
+
     it("settle always emits exactly one payout transfer, even when it is 0", async function () {
       const { game, alice } = ctx;
       const { roundId } = await play(game, alice, cUSDT(10), Level.WILD);
@@ -374,3 +398,11 @@ describe("BlindMines — silent-zero defences and money flows", function () {
     });
   });
 });
+
+async function execGas(rc: { hash: string; gasUsed: bigint }): Promise<bigint> {
+  const tx = await ethers.provider.getTransaction(rc.hash);
+  const data = ethers.getBytes(tx!.data);
+  let calldata = 0n;
+  for (const byte of data) calldata += byte === 0 ? 4n : 16n;
+  return rc.gasUsed - 21000n - calldata;
+}

@@ -111,8 +111,9 @@ contract BlindMines is MinesCore {
 
     /// @dev Escrow invariant: payout <= stake + locked, always.
     ///      Let s = stake, M = maxMultQ16, m <= M the current multiplier, ONE = 65536.
-    ///      locked = floor(s * (M - ONE) / ONE). Since s is an integer, floor(s * M / ONE) = s + floor(s * (M - ONE) / ONE)
-    ///      = s + locked. And floor(s * m / ONE) <= floor(s * M / ONE). Hence gross <= stake + locked, and the
+    ///      locked = floor(s * (M - ONE) / ONE). Since s is an integer,
+    ///      floor(s * M / ONE) = s + floor(s * (M - ONE) / ONE) = s + locked.
+    ///      And floor(s * m / ONE) <= floor(s * M / ONE). Hence gross <= stake + locked, and the
     ///      pool update below never underflows: pool' = pool + stake + locked - payout >= pool.
     function _closeStake(Round storage r, uint256 m) internal override returns (euint64 payout) {
         euint64 gross = FHE.shr(FHE.mul(r.stake, uint64(m)), uint8(16));

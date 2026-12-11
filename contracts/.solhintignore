@@ -1,3 +1,5 @@
 # directories
 **/artifacts
 **/node_modules
+# test-only mocks and harnesses (never deployed)
+contracts/test/

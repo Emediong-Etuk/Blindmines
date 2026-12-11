@@ -67,11 +67,13 @@
     "exploit": "hardhat run scripts/exploit-replay.ts --network sepolia",
     "stats": "hardhat run scripts/stats.ts --network sepolia",
     "latency": "hardhat run scripts/latency.ts --network sepolia",
-    "hcu": "hardhat run scripts/hcu-report.ts",
+    "hcu": "hardhat test scripts/hcu-report.ts",
     "sepolia:e2e": "hardhat run scripts/sepolia-e2e.ts --network sepolia",
     "fund:sepolia": "hardhat run scripts/fund-pools.ts --network sepolia",
     "probe:token": "hardhat run scripts/probe-token.ts --network sepolia",
-    "check:acl": "node scripts/check-no-board-allow.mjs"
+    "check:acl": "node scripts/check-no-board-allow.mjs",
+    "export-abi": "node scripts/export-abi.mjs",
+    "postcompile": "node scripts/export-abi.mjs"
   },
   "private": true
 }
