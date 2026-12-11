@@ -1,0 +1,262 @@
+=== contracts/BlindMines.sol
+'/root/.cache/hardhat-nodejs/compilers-v2/linux-amd64/solc-linux-amd64-v0.8.27+commit.40a35a09 --version' running
+'/root/.cache/hardhat-nodejs/compilers-v2/linux-amd64/solc-linux-amd64-v0.8.27+commit.40a35a09 @fhevm/=node_modules/@fhevm/ @openzeppelin/=node_modules/@openzeppelin/ @zama-fhe/=node_modules/@zama-fhe/ encrypted-types/=node_modules/encrypted-types/ contracts/BlindMines.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --optimize --optimize-runs 200 --evm-version cancun --allow-paths contracts,node_modules' running
+Compilation warnings/errors on contracts/BlindMines.sol:
+Warning: Transient storage as defined by EIP-1153 can break the composability of smart contracts: Since transient storage is cleared only at the end of the transaction and not at the end of the outermost call frame to the contract within a transaction, your contract may unintentionally misbehave when invoked multiple times in a complex transaction. To avoid this, be sure to clear all transient storage at the end of any call to your contract. The use of transient storage for reentrancy guards that are cleared at the end of the call is safe.
+   --> node_modules/@openzeppelin/contracts/utils/TransientSlot.sol:108:13:
+    |
+108 |             tstore(slot, value)
+    |             ^^^^^^
+
+
+INFO:Detectors:
+Reentrancy in MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317):
+	External calls:
+	- hit = FHE.ne(FHE.and(r.board,tiles),uint32(0)) (contracts/MinesCore.sol#303)
+	- alive = FHE.and(r.alive,FHE.not(hit)) (contracts/MinesCore.sol#304)
+	- FHE.allowThis(hit) (contracts/MinesCore.sol#306)
+	- FHE.allow(hit,r.player) (contracts/MinesCore.sol#307)
+	- FHE.allowThis(alive) (contracts/MinesCore.sol#308)
+	- FHE.allow(alive,r.player) (contracts/MinesCore.sol#309)
+	State variables written after the call(s):
+	- r.lastHit = hit (contracts/MinesCore.sol#310)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.alive = alive (contracts/MinesCore.sol#311)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.openedMask |= tiles (contracts/MinesCore.sol#313)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.clicks += MinesMath.popcount(tiles) (contracts/MinesCore.sol#314)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.lastActionAt = uint64(block.timestamp) (contracts/MinesCore.sol#315)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reentrancy in MinesCore.attestBoard(uint256,bytes,bytes) (contracts/MinesCore.sol#212-242):
+	External calls:
+	- FHE.checkSignatures(handles,abiEncodedClear,decryptionProof) (contracts/MinesCore.sol#222)
+	State variables written after the call(s):
+	- r.boardClear = b (contracts/MinesCore.sol#225)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.status = Status.ATTESTED (contracts/MinesCore.sol#226)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reentrancy in MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170):
+	External calls:
+	- requested = FHE.fromExternal(encStake,inputProof) (contracts/MinesCore.sol#144)
+	State variables written after the call(s):
+	- activeRound[msg.sender] = roundId (contracts/MinesCore.sol#152)
+	MinesCore.activeRound (contracts/MinesCore.sol#76) can be used in cross function reentrancies:
+	- MinesCore.activeRound (contracts/MinesCore.sol#76)
+Reentrancy in MinesCore.publishBoard(uint256) (contracts/MinesCore.sol#198-206):
+	External calls:
+	- FHE.makePubliclyDecryptable(r.board) (contracts/MinesCore.sol#203)
+	State variables written after the call(s):
+	- r.status = Status.PUBLISHED (contracts/MinesCore.sol#204)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170) ignores return value by FHE.allowThis(alive) (contracts/MinesCore.sol#162)
+MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170) ignores return value by FHE.allow(alive,msg.sender) (contracts/MinesCore.sol#163)
+MinesCore.publishBoard(uint256) (contracts/MinesCore.sol#198-206) ignores return value by FHE.makePubliclyDecryptable(r.board) (contracts/MinesCore.sol#203)
+MinesCore._newBoard(MinesCore.Level) (contracts/MinesCore.sol#293-297) ignores return value by (None,None,None,words) = MinesMath.params(uint8(level)) (contracts/MinesCore.sol#294)
+MinesCore._newBoard(MinesCore.Level) (contracts/MinesCore.sol#293-297) ignores return value by FHE.allowThis(board) (contracts/MinesCore.sol#296)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allowThis(hit) (contracts/MinesCore.sol#306)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allow(hit,r.player) (contracts/MinesCore.sol#307)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allowThis(alive) (contracts/MinesCore.sol#308)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allow(alive,r.player) (contracts/MinesCore.sol#309)
+MinesCore._setPool(euint64) (contracts/MinesCore.sol#348-352) ignores return value by FHE.allowThis(newPool) (contracts/MinesCore.sol#350)
+MinesCore._setPool(euint64) (contracts/MinesCore.sol#348-352) ignores return value by FHE.allow(newPool,owner()) (contracts/MinesCore.sol#351)
+MinesCore._setLastError(address,euint8) (contracts/MinesCore.sol#354-358) ignores return value by FHE.allowThis(code) (contracts/MinesCore.sol#356)
+MinesCore._setLastError(address,euint8) (contracts/MinesCore.sol#354-358) ignores return value by FHE.allow(code,player) (contracts/MinesCore.sol#357)
+MinesCore._transferOwnership(address) (contracts/MinesCore.sol#368-371) ignores return value by FHE.allow(_pool,newOwner) (contracts/MinesCore.sol#370)
+BlindMines.fundPool(externalEuint64,bytes) (contracts/BlindMines.sol#40-46) ignores return value by FHE.allowTransient(requested,address(token)) (contracts/BlindMines.sol#42)
+BlindMines.withdrawPool(externalEuint64,bytes) (contracts/BlindMines.sol#50-58) ignores return value by FHE.allowThis(w) (contracts/BlindMines.sol#54)
+BlindMines.withdrawPool(externalEuint64,bytes) (contracts/BlindMines.sol#50-58) ignores return value by FHE.allowTransient(w,address(token)) (contracts/BlindMines.sol#55)
+BlindMines.withdrawPool(externalEuint64,bytes) (contracts/BlindMines.sol#50-58) ignores return value by token.confidentialTransfer(msg.sender,w) (contracts/BlindMines.sol#56)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by FHE.allowTransient(requested,address(token)) (contracts/BlindMines.sol#66)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by FHE.allowThis(sent) (contracts/BlindMines.sol#68)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by FHE.allowThis(stake) (contracts/BlindMines.sol#87)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by FHE.allow(stake,r.player) (contracts/BlindMines.sol#88)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by FHE.allowThis(locked) (contracts/BlindMines.sol#89)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by FHE.allowThis(refund) (contracts/BlindMines.sol#95)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by FHE.allowTransient(refund,address(token)) (contracts/BlindMines.sol#96)
+BlindMines._openStake(MinesCore.Round,euint64) (contracts/BlindMines.sol#62-110) ignores return value by token.confidentialTransfer(r.player,refund) (contracts/BlindMines.sol#97)
+BlindMines._closeStake(MinesCore.Round,uint256) (contracts/BlindMines.sol#118-127) ignores return value by FHE.allowThis(payout) (contracts/BlindMines.sol#123)
+BlindMines._closeStake(MinesCore.Round,uint256) (contracts/BlindMines.sol#118-127) ignores return value by FHE.allow(payout,r.player) (contracts/BlindMines.sol#124)
+BlindMines._closeStake(MinesCore.Round,uint256) (contracts/BlindMines.sol#118-127) ignores return value by FHE.allowTransient(payout,address(token)) (contracts/BlindMines.sol#125)
+BlindMines._closeStake(MinesCore.Round,uint256) (contracts/BlindMines.sol#118-127) ignores return value by token.confidentialTransfer(r.player,payout) (contracts/BlindMines.sol#126)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
+Reentrancy in MinesCore.attestBoard(uint256,bytes,bytes) (contracts/MinesCore.sol#212-242):
+	External calls:
+	- FHE.checkSignatures(handles,abiEncodedClear,decryptionProof) (contracts/MinesCore.sol#222)
+	State variables written after the call(s):
+	- s.rounds += 1 (contracts/MinesCore.sol#234)
+	- s.tiles += MinesMath.TILES (contracts/MinesCore.sol#235)
+	- s.mines += mines (contracts/MinesCore.sol#236)
+	- s.revealedTiles += r.clicks (contracts/MinesCore.sol#237)
+	- s.revealedMines += MinesMath.popcount(b & r.openedMask) (contracts/MinesCore.sol#238)
+	- s.wins += 1 (contracts/MinesCore.sol#239)
+Reentrancy in MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170):
+	External calls:
+	- requested = FHE.fromExternal(encStake,inputProof) (contracts/MinesCore.sol#144)
+	State variables written after the call(s):
+	- r.player = msg.sender (contracts/MinesCore.sol#148)
+	- r.level = level (contracts/MinesCore.sol#149)
+	- r.status = Status.ACTIVE (contracts/MinesCore.sol#150)
+	- r.lastActionAt = uint64(block.timestamp) (contracts/MinesCore.sol#151)
+	- roundId = nextRoundId ++ (contracts/MinesCore.sol#146)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+INFO:Detectors:
+MinesCore.settle(uint256) (contracts/MinesCore.sol#183-191) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= idleAt (contracts/MinesCore.sol#188)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Slither:contracts/BlindMines.sol analyzed (21 contracts with 97 detectors), 37 result(s) found
+=== contracts/NaiveMines.sol
+'/root/.cache/hardhat-nodejs/compilers-v2/linux-amd64/solc-linux-amd64-v0.8.27+commit.40a35a09 --version' running
+'/root/.cache/hardhat-nodejs/compilers-v2/linux-amd64/solc-linux-amd64-v0.8.27+commit.40a35a09 @fhevm/=node_modules/@fhevm/ @openzeppelin/=node_modules/@openzeppelin/ @zama-fhe/=node_modules/@zama-fhe/ encrypted-types/=node_modules/encrypted-types/ contracts/NaiveMines.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --optimize --optimize-runs 200 --evm-version cancun --allow-paths contracts,node_modules' running
+Compilation warnings/errors on contracts/NaiveMines.sol:
+Warning: Transient storage as defined by EIP-1153 can break the composability of smart contracts: Since transient storage is cleared only at the end of the transaction and not at the end of the outermost call frame to the contract within a transaction, your contract may unintentionally misbehave when invoked multiple times in a complex transaction. To avoid this, be sure to clear all transient storage at the end of any call to your contract. The use of transient storage for reentrancy guards that are cleared at the end of the call is safe.
+   --> node_modules/@openzeppelin/contracts/utils/TransientSlot.sol:108:13:
+    |
+108 |             tstore(slot, value)
+    |             ^^^^^^
+
+
+INFO:Detectors:
+Reentrancy in NaiveMines._openStake(MinesCore.Round,euint64) (contracts/NaiveMines.sol#40-52):
+	External calls:
+	- FHE.allowTransient(requested,address(token)) (contracts/NaiveMines.sol#41)
+	- token.confidentialTransferFrom(msg.sender,address(this),requested) (contracts/NaiveMines.sol#43)
+	- FHE.allowThis(requested) (contracts/NaiveMines.sol#45)
+	- FHE.allow(requested,r.player) (contracts/NaiveMines.sol#46)
+	State variables written after the call(s):
+	- r.stake = requested (contracts/NaiveMines.sol#47)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reentrancy in NaiveMines._openStake(MinesCore.Round,euint64) (contracts/NaiveMines.sol#40-52):
+	External calls:
+	- FHE.allowTransient(requested,address(token)) (contracts/NaiveMines.sol#41)
+	- token.confidentialTransferFrom(msg.sender,address(this),requested) (contracts/NaiveMines.sol#43)
+	- FHE.allowThis(requested) (contracts/NaiveMines.sol#45)
+	- FHE.allow(requested,r.player) (contracts/NaiveMines.sol#46)
+	- zero = FHE.asEuint64(0) (contracts/NaiveMines.sol#49)
+	- FHE.allowThis(zero) (contracts/NaiveMines.sol#50)
+	State variables written after the call(s):
+	- r.locked = zero (contracts/NaiveMines.sol#51)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reentrancy in MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317):
+	External calls:
+	- hit = FHE.ne(FHE.and(r.board,tiles),uint32(0)) (contracts/MinesCore.sol#303)
+	- alive = FHE.and(r.alive,FHE.not(hit)) (contracts/MinesCore.sol#304)
+	- FHE.allowThis(hit) (contracts/MinesCore.sol#306)
+	- FHE.allow(hit,r.player) (contracts/MinesCore.sol#307)
+	- FHE.allowThis(alive) (contracts/MinesCore.sol#308)
+	- FHE.allow(alive,r.player) (contracts/MinesCore.sol#309)
+	State variables written after the call(s):
+	- r.lastHit = hit (contracts/MinesCore.sol#310)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.alive = alive (contracts/MinesCore.sol#311)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.openedMask |= tiles (contracts/MinesCore.sol#313)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.clicks += MinesMath.popcount(tiles) (contracts/MinesCore.sol#314)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.lastActionAt = uint64(block.timestamp) (contracts/MinesCore.sol#315)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reentrancy in MinesCore.attestBoard(uint256,bytes,bytes) (contracts/MinesCore.sol#212-242):
+	External calls:
+	- FHE.checkSignatures(handles,abiEncodedClear,decryptionProof) (contracts/MinesCore.sol#222)
+	State variables written after the call(s):
+	- r.boardClear = b (contracts/MinesCore.sol#225)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+	- r.status = Status.ATTESTED (contracts/MinesCore.sol#226)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reentrancy in MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170):
+	External calls:
+	- requested = FHE.fromExternal(encStake,inputProof) (contracts/MinesCore.sol#144)
+	State variables written after the call(s):
+	- activeRound[msg.sender] = roundId (contracts/MinesCore.sol#152)
+	MinesCore.activeRound (contracts/MinesCore.sol#76) can be used in cross function reentrancies:
+	- MinesCore.activeRound (contracts/MinesCore.sol#76)
+Reentrancy in MinesCore.publishBoard(uint256) (contracts/MinesCore.sol#198-206):
+	External calls:
+	- FHE.makePubliclyDecryptable(r.board) (contracts/MinesCore.sol#203)
+	State variables written after the call(s):
+	- r.status = Status.PUBLISHED (contracts/MinesCore.sol#204)
+	MinesCore._rounds (contracts/MinesCore.sol#75) can be used in cross function reentrancies:
+	- MinesCore.getRound(uint256) (contracts/MinesCore.sol#256-258)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170) ignores return value by FHE.allowThis(alive) (contracts/MinesCore.sol#162)
+MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170) ignores return value by FHE.allow(alive,msg.sender) (contracts/MinesCore.sol#163)
+MinesCore.publishBoard(uint256) (contracts/MinesCore.sol#198-206) ignores return value by FHE.makePubliclyDecryptable(r.board) (contracts/MinesCore.sol#203)
+MinesCore._newBoard(MinesCore.Level) (contracts/MinesCore.sol#293-297) ignores return value by (None,None,None,words) = MinesMath.params(uint8(level)) (contracts/MinesCore.sol#294)
+MinesCore._newBoard(MinesCore.Level) (contracts/MinesCore.sol#293-297) ignores return value by FHE.allowThis(board) (contracts/MinesCore.sol#296)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allowThis(hit) (contracts/MinesCore.sol#306)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allow(hit,r.player) (contracts/MinesCore.sol#307)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allowThis(alive) (contracts/MinesCore.sol#308)
+MinesCore._reveal(MinesCore.Round,uint256,uint32) (contracts/MinesCore.sol#299-317) ignores return value by FHE.allow(alive,r.player) (contracts/MinesCore.sol#309)
+MinesCore._setPool(euint64) (contracts/MinesCore.sol#348-352) ignores return value by FHE.allowThis(newPool) (contracts/MinesCore.sol#350)
+MinesCore._setPool(euint64) (contracts/MinesCore.sol#348-352) ignores return value by FHE.allow(newPool,owner()) (contracts/MinesCore.sol#351)
+MinesCore._setLastError(address,euint8) (contracts/MinesCore.sol#354-358) ignores return value by FHE.allowThis(code) (contracts/MinesCore.sol#356)
+MinesCore._setLastError(address,euint8) (contracts/MinesCore.sol#354-358) ignores return value by FHE.allow(code,player) (contracts/MinesCore.sol#357)
+MinesCore._transferOwnership(address) (contracts/MinesCore.sol#368-371) ignores return value by FHE.allow(_pool,newOwner) (contracts/MinesCore.sol#370)
+NaiveMines.fundPool(externalEuint64,bytes) (contracts/NaiveMines.sol#23-29) ignores return value by FHE.allowTransient(requested,address(token)) (contracts/NaiveMines.sol#25)
+NaiveMines.fundPool(externalEuint64,bytes) (contracts/NaiveMines.sol#23-29) ignores return value by token.confidentialTransferFrom(msg.sender,address(this),requested) (contracts/NaiveMines.sol#26)
+NaiveMines.withdrawPool(externalEuint64,bytes) (contracts/NaiveMines.sol#32-38) ignores return value by FHE.allowTransient(requested,address(token)) (contracts/NaiveMines.sol#35)
+NaiveMines.withdrawPool(externalEuint64,bytes) (contracts/NaiveMines.sol#32-38) ignores return value by token.confidentialTransfer(msg.sender,requested) (contracts/NaiveMines.sol#36)
+NaiveMines._openStake(MinesCore.Round,euint64) (contracts/NaiveMines.sol#40-52) ignores return value by FHE.allowTransient(requested,address(token)) (contracts/NaiveMines.sol#41)
+NaiveMines._openStake(MinesCore.Round,euint64) (contracts/NaiveMines.sol#40-52) ignores return value by token.confidentialTransferFrom(msg.sender,address(this),requested) (contracts/NaiveMines.sol#43)
+NaiveMines._openStake(MinesCore.Round,euint64) (contracts/NaiveMines.sol#40-52) ignores return value by FHE.allowThis(requested) (contracts/NaiveMines.sol#45)
+NaiveMines._openStake(MinesCore.Round,euint64) (contracts/NaiveMines.sol#40-52) ignores return value by FHE.allow(requested,r.player) (contracts/NaiveMines.sol#46)
+NaiveMines._openStake(MinesCore.Round,euint64) (contracts/NaiveMines.sol#40-52) ignores return value by FHE.allowThis(zero) (contracts/NaiveMines.sol#50)
+NaiveMines._closeStake(MinesCore.Round,uint256) (contracts/NaiveMines.sol#54-67) ignores return value by FHE.allowThis(payout) (contracts/NaiveMines.sol#62)
+NaiveMines._closeStake(MinesCore.Round,uint256) (contracts/NaiveMines.sol#54-67) ignores return value by FHE.allow(payout,r.player) (contracts/NaiveMines.sol#63)
+NaiveMines._closeStake(MinesCore.Round,uint256) (contracts/NaiveMines.sol#54-67) ignores return value by FHE.allowTransient(payout,address(token)) (contracts/NaiveMines.sol#64)
+NaiveMines._closeStake(MinesCore.Round,uint256) (contracts/NaiveMines.sol#54-67) ignores return value by token.confidentialTransfer(r.player,payout) (contracts/NaiveMines.sol#66)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
+Reentrancy in MinesCore.attestBoard(uint256,bytes,bytes) (contracts/MinesCore.sol#212-242):
+	External calls:
+	- FHE.checkSignatures(handles,abiEncodedClear,decryptionProof) (contracts/MinesCore.sol#222)
+	State variables written after the call(s):
+	- s.rounds += 1 (contracts/MinesCore.sol#234)
+	- s.tiles += MinesMath.TILES (contracts/MinesCore.sol#235)
+	- s.mines += mines (contracts/MinesCore.sol#236)
+	- s.revealedTiles += r.clicks (contracts/MinesCore.sol#237)
+	- s.revealedMines += MinesMath.popcount(b & r.openedMask) (contracts/MinesCore.sol#238)
+	- s.wins += 1 (contracts/MinesCore.sol#239)
+Reentrancy in MinesCore.play(externalEuint64,bytes,MinesCore.Level,uint32,bool) (contracts/MinesCore.sol#132-170):
+	External calls:
+	- requested = FHE.fromExternal(encStake,inputProof) (contracts/MinesCore.sol#144)
+	State variables written after the call(s):
+	- r.player = msg.sender (contracts/MinesCore.sol#148)
+	- r.level = level (contracts/MinesCore.sol#149)
+	- r.status = Status.ACTIVE (contracts/MinesCore.sol#150)
+	- r.lastActionAt = uint64(block.timestamp) (contracts/MinesCore.sol#151)
+	- roundId = nextRoundId ++ (contracts/MinesCore.sol#146)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+INFO:Detectors:
+MinesCore.settle(uint256) (contracts/MinesCore.sol#183-191) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= idleAt (contracts/MinesCore.sol#188)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+MinesCore._setLastError(address,euint8) (contracts/MinesCore.sol#354-358) is never used and should be removed
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dead-code
+INFO:Slither:contracts/NaiveMines.sol analyzed (21 contracts with 97 detectors), 37 result(s) found

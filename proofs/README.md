@@ -7,7 +7,9 @@ by a script in the repo. Nothing is typed in by hand.
 |---|---|---|
 | `token-probe.json` | Sepolia (read-only) | `pnpm --filter @blind-mines/contracts probe:token` |
 | `test-run-local.txt` | Hardhat FHEVM **mock** | `pnpm test` (output captured) |
-| `hcu.md` | Hardhat FHEVM **mock** (+ Sepolia section once `sepolia-runs.jsonl` exists) | `pnpm hcu` |
+| `coverage.md`, `coverage-summary.json` | Hardhat FHEVM **mock** | `hardhat coverage` + `node scripts/coverage-summary.mjs` |
+| `slither.txt` | static | `contracts/scripts/slither.sh --fail-high` |
+| `hcu.md`, `hcu.json` | Hardhat FHEVM **mock** (+ Sepolia section once `sepolia-runs.jsonl` exists) | `pnpm hcu` |
 | `deployments.json` | Sepolia | `pnpm deploy:sepolia` |
 | `sepolia-runs.jsonl` | Sepolia | every scripted tx (txlog) |
 | `exploit-results.json` | Sepolia | `pnpm exploit` |

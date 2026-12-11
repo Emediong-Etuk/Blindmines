@@ -3,6 +3,5 @@
   "exclude_dependencies": true,
   "exclude_informational": false,
   "exclude_low": false,
-  "detectors_to_exclude": "naming-convention,solc-version,pragma",
-  "hardhat_ignore_compile": true
+  "detectors_to_exclude": "naming-convention,solc-version,pragma"
 }

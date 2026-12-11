@@ -1,0 +1,192 @@
+{
+  "measuredAt": "2026-12-11T10:34:40.258Z",
+  "source": "pnpm hcu (FHEVM Hardhat mock, fhevm.computeTransactionHCU)",
+  "limits": {
+    "global": 20000000,
+    "depth": 5000000
+  },
+  "rows": [
+    {
+      "fn": "play",
+      "variant": "CALM, Classic mode (no tiles), funded",
+      "hcu": 2721256,
+      "depth": 1403000,
+      "gas": "1447592"
+    },
+    {
+      "fn": "reveal",
+      "variant": "CALM, 1 tile",
+      "hcu": 140002,
+      "depth": 140002,
+      "gas": "229364"
+    },
+    {
+      "fn": "reveal",
+      "variant": "CALM, 10 tiles in one call",
+      "hcu": 140002,
+      "depth": 140002,
+      "gas": "212276"
+    },
+    {
+      "fn": "settle",
+      "variant": "CALM, cash-out",
+      "hcu": 1526064,
+      "depth": 823000,
+      "gas": "556075"
+    },
+    {
+      "fn": "play (Quick)",
+      "variant": "CALM, kMax=25 tiles, 1 tx",
+      "hcu": 4387322,
+      "depth": 1857000,
+      "gas": "2024386"
+    },
+    {
+      "fn": "play (Quick)",
+      "variant": "CALM, 1 tile, 1 tx",
+      "hcu": 4387322,
+      "depth": 1857000,
+      "gas": "1987362"
+    },
+    {
+      "fn": "play",
+      "variant": "CLASSIC, Classic mode (no tiles), funded",
+      "hcu": 2665256,
+      "depth": 1403000,
+      "gas": "1353915"
+    },
+    {
+      "fn": "reveal",
+      "variant": "CLASSIC, 1 tile",
+      "hcu": 140002,
+      "depth": 140002,
+      "gas": "229393"
+    },
+    {
+      "fn": "reveal",
+      "variant": "CLASSIC, 10 tiles in one call",
+      "hcu": 140002,
+      "depth": 140002,
+      "gas": "212305"
+    },
+    {
+      "fn": "settle",
+      "variant": "CLASSIC, cash-out",
+      "hcu": 1526064,
+      "depth": 823000,
+      "gas": "556104"
+    },
+    {
+      "fn": "play (Quick)",
+      "variant": "CLASSIC, kMax=16 tiles, 1 tx",
+      "hcu": 4331322,
+      "depth": 1857000,
+      "gas": "1967771"
+    },
+    {
+      "fn": "play (Quick)",
+      "variant": "CLASSIC, 1 tile, 1 tx",
+      "hcu": 4331322,
+      "depth": 1857000,
+      "gas": "1967759"
+    },
+    {
+      "fn": "play",
+      "variant": "WILD, Classic mode (no tiles), funded",
+      "hcu": 2609256,
+      "depth": 1403000,
+      "gas": "1333956"
+    },
+    {
+      "fn": "reveal",
+      "variant": "WILD, 1 tile",
+      "hcu": 140002,
+      "depth": 140002,
+      "gas": "229422"
+    },
+    {
+      "fn": "reveal",
+      "variant": "WILD, 5 tiles in one call",
+      "hcu": 140002,
+      "depth": 140002,
+      "gas": "212322"
+    },
+    {
+      "fn": "settle",
+      "variant": "WILD, cash-out",
+      "hcu": 1526064,
+      "depth": 823000,
+      "gas": "555876"
+    },
+    {
+      "fn": "play (Quick)",
+      "variant": "WILD, kMax=6 tiles, 1 tx",
+      "hcu": 4275322,
+      "depth": 1857000,
+      "gas": "1947631"
+    },
+    {
+      "fn": "play (Quick)",
+      "variant": "WILD, 1 tile, 1 tx",
+      "hcu": 4275322,
+      "depth": 1857000,
+      "gas": "1947607"
+    },
+    {
+      "fn": "play",
+      "variant": "unfunded (silent zero → refund 0)",
+      "hcu": 2609256,
+      "depth": 1403000,
+      "gas": "1370956"
+    },
+    {
+      "fn": "play",
+      "variant": "over-cap (refunded)",
+      "hcu": 2609256,
+      "depth": 1403000,
+      "gas": "1370956"
+    },
+    {
+      "fn": "settle",
+      "variant": "cancel at k=0",
+      "hcu": 1526064,
+      "depth": 823000,
+      "gas": "555166"
+    },
+    {
+      "fn": "settle",
+      "variant": "after a mine (payout 0)",
+      "hcu": 1526064,
+      "depth": 823000,
+      "gas": "555876"
+    },
+    {
+      "fn": "publishBoard",
+      "variant": "",
+      "hcu": 0,
+      "depth": 0,
+      "gas": "71107"
+    },
+    {
+      "fn": "attestBoard",
+      "variant": "checkSignatures + stats",
+      "hcu": 0,
+      "depth": 0,
+      "gas": "150003"
+    },
+    {
+      "fn": "withdrawPool",
+      "variant": "",
+      "hcu": 952064,
+      "depth": 573000,
+      "gas": "530741"
+    },
+    {
+      "fn": "fundPool",
+      "variant": "",
+      "hcu": 748032,
+      "depth": 369000,
+      "gas": "477803"
+    }
+  ]
+}

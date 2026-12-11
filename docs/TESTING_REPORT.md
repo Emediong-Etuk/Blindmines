@@ -1,0 +1,175 @@
+# Blind Mines — Testing report
+
+Every number below comes from a file in [`/proofs`](../proofs), and every one of those files was written by a script
+in this repository. Numbers labelled **MOCK** come from the FHEVM Hardhat mock (or `hardhat node` on localhost): they
+prove the code paths and scripts, not Sepolia behaviour. Sepolia sections are marked **PENDING** until the
+contracts are deployed (see §9).
+
+Status as of 2026-12-11 (Day 1–2 of the build).
+
+## 1. Summary
+
+| Suite | Where | Tests | Result | Duration | Evidence |
+|---|---|---:|---|---|---|
+| Contracts: lifecycle, access control, confidentiality | Hardhat FHEVM mock | 23 | pass | — | `proofs/test-run-local.txt` |
+| Contracts: silent-zero defences and money flows | Hardhat FHEVM mock | 24 | pass | — | same |
+| Contracts: invariant fuzz (520 random actions, 10 players) | Hardhat FHEVM mock | 1 | pass | 23 s | same |
+| Contracts: MinesMath (odds, multipliers, bitmasks) | Hardhat FHEVM mock | 15 | pass | — | same |
+| Contracts: NaiveMines control vs BlindMines (exploits) | Hardhat FHEVM mock | 5 | pass | — | same |
+| Contracts: randomness, 10,000 boards per level | Hardhat FHEVM mock | 3 | pass | 156 s | same |
+| **Contracts total** | | **71** | **71 pass, 0 fail** | **3 min** | same |
+| Shared rules and audit library (Vitest) | Node | 18 | pass | 0.2 s | `shared/test/*` |
+| Web unit tests (Vitest) | Node | 14 | pass | 0.5 s | `web/test/*` |
+| Web E2E + axe (Playwright), desktop and Pixel 7 | local production build | 38 | pass | 58 s | `web/e2e/*` |
+| ACL guard: no `FHE.allow*` on a board handle | static | 1 | pass | — | `contracts/scripts/check-no-board-allow.mjs` |
+| Slither 0.11.3 | static | 74 results | 0 High (dispositions in §7) | — | `proofs/slither.txt` |
+| solhint | static | — | 0 errors, 97 warnings | — | `pnpm lint:sol` |
+| Sepolia integration (`sepolia:e2e`, exploit, verify, stats, latency) | Sepolia | — | **PENDING** | — | §9 |
+
+CI (`.github/workflows/ci.yml`) runs the ACL guard, solhint, compile, the contract tests (2,000 random boards per level
+to keep CI short), Slither, the shared and web unit tests, typecheck, lint, the production build, the client-bundle
+secret scan and the Playwright suite on every push.
+
+## 2. Coverage
+
+From `proofs/coverage.md` (`solidity-coverage`; test harnesses and mocks excluded). Target: ≥ 95 % lines and ≥ 90 %
+branches on `BlindMines.sol`.
+
+| Contract | Lines | Branches | Functions |
+|---|---|---|---|
+| `BlindMines.sol` | 100.0 % (44/44) | 100.0 % (8/8) | 100.0 % (5/5) |
+| `MinesCore.sol` (shared base: rounds, reveal, settle, publish, attest) | 100.0 % (109/109) | 100.0 % (50/50) | 100.0 % (23/23) |
+| `lib/MinesMath.sol` | 100.0 % (16/16) | 100.0 % (10/10) | 100.0 % (5/5) |
+| `lib/MinesBoard.sol` | 100.0 % (4/4) | n/a | 100.0 % (1/1) |
+| `NaiveMines.sol` (intentionally vulnerable control) | 100.0 % (25/25) | 50.0 % (4/8) | 100.0 % (5/5) |
+
+The four uncovered `NaiveMines` branches are the revert sides of the `onlyOwner` and `nonReentrant` modifiers on its
+`fundPool`/`withdrawPool`. The same modifiers are fully covered on `BlindMines`.
+
+## 3. Thesis results: the ERC-7984 silent-zero exploit, Naive vs Blind
+
+**Sepolia: PENDING** (the exploit script only targets our two contracts from `proofs/deployments.json`).
+
+**MOCK** dry run on localhost (`proofs/local/exploit-results.json`). The attacker wallet holds 0.000001 cUSDT and
+requests 100 cUSDT per round, 20 rounds on each game:
+
+| | NaiveMines | BlindMines |
+|---|---:|---:|
+| "Wins" | 10 | 3 |
+| Attacker net (cUSDT) | **+1,979.99572** | **0** |
+| Won rounds paid 0 because the pool was empty ("phantom payout") | 1 of 1 | 0 silent payouts |
+
+- Uncovered bet on BlindMines (free pool 500, 10 cUSDT on CLASSIC needs 977.77 reserved): accepted stake 0, balance
+  change 0 in the same transaction, `lastError = 3`.
+- The contract tests reproduce both Naive exploits and show Blind's defences: unfunded bet (stake 0, payout 0,
+  `lastError = 1`), over-cap bet (refunded, `lastError = 2`, no overflow; the unclamped harness wraps), uncovered bet
+  (refunded, `lastError = 3`), and an exact `(stake × m) >> 16` payout.
+
+## 4. HCU and gas
+
+From `proofs/hcu.json` / `proofs/hcu.md` (`fhevm.computeTransactionHCU` in the mock, which counts each FHE op
+exactly, including the token's own). Limits per transaction: 20,000,000 HCU global and 5,000,000 sequential depth.
+
+| Function | HCU (global) | % of 20M | Depth | % of 5M | Mock gas |
+|---|---:|---:|---:|---:|---:|
+| `play` (Classic mode) | 2,609,256 – 2,721,256 | ≤ 13.6 % | 1,403,000 | 28.1 % | 1.33 M – 1.45 M |
+| `play` Quick, 1 tx (bet + reveal kMax tiles + settle) | 4,275,322 – 4,387,322 | ≤ 21.9 % | 1,857,000 | 37.1 % | 1.95 M – 2.02 M |
+| `reveal` (1 tile or 10 tiles: same cost) | 140,002 | 0.7 % | 140,002 | 2.8 % | ~0.21 M – 0.23 M |
+| `settle` (cash-out, cancel, after a mine) | 1,526,064 | 7.6 % | 823,000 | 16.5 % | ~0.56 M |
+| `publishBoard` | 0 | 0 % | 0 | 0 % | 71 k |
+| `attestBoard` (KMS `checkSignatures` + stats) | 0 | 0 % | 0 | 0 % | 150 k |
+
+- **Constant shape.** An unfunded or over-cap `play` costs exactly the same HCU as a funded one. The test
+  "execution gas and HCU are identical for an accepted and a refunded bet" checks this, so cost does not reveal
+  whether a bet was accepted.
+- The worst case, a Quick round at kMax, uses 37.1 % of the depth limit, so every round fits in one transaction.
+- **Gas on Sepolia: PENDING** (`proofs/sepolia-runs.jsonl` will record `gasUsed` for every scripted transaction).
+
+## 5. Latency
+
+**Sepolia: PENDING** (`pnpm latency` over `sepolia:e2e` samples).
+
+The **MOCK** numbers in `proofs/local/latency.md` (125 samples, p50 0.1 s, p95 0.4 s) only show that the timing
+pipeline works. There is no real relayer or block time behind them, so they are not quoted anywhere else.
+
+## 6. Randomness
+
+**MOCK**: `FHE.randEuint*` in the mock is not the network's randomness. The test checks the board construction
+(bit thresholds per level), not the entropy source. 10,000 boards per level (`proofs/test-run-local.txt`):
+
+| Level | p | Observed mine rate | Overall z | Max per-tile z | χ² (24 dof) | Max adjacent-tile correlation |
+|---|---:|---:|---:|---:|---:|---:|
+| CALM | 0.125 | 0.12527 | 0.41 | 2.81 | 22.61 | 0.0225 |
+| CLASSIC | 0.25 | 0.24851 | 1.72 | 1.99 | 21.59 | 0.0170 |
+| WILD | 0.5 | 0.50049 | 0.49 | 2.06 | 10.27 | 0.0172 |
+
+Thresholds: per-tile z < 4.5, overall z < 4, χ² < 51.18 (p = 0.001 at 24 dof), |correlation| < 4.5/√N. All pass.
+
+**Sepolia: PENDING.** `pnpm stats` reads every attested board on-chain and writes per-level mine rates with 95 %
+Wilson intervals, χ² per-tile uniformity and survival per k. A MOCK dry run over 71 boards is in
+`proofs/local/stats.md`. In that run, all 3 mine-rate intervals contain p, and 2 of the 18 survival intervals
+miss the expected (1-p)^k: CALM k = 1 (8 wins in 13 rounds against 87.5 %) and WILD k = 5 (1 win in 2 rounds
+against 3.1 %). Three caveats apply. With 18 intervals at 95 %, about one miss is expected by chance. The rounds are
+not an independent sample: the exploit script's phantom-payout sequence stops at its first win, which biases the
+outcomes. And the mock's entropy is not the network's. The Sepolia run will produce the same table from real rounds.
+
+## 7. Static analysis
+
+**Slither 0.11.3** (`contracts/scripts/slither.sh`, output in `proofs/slither.txt`). It compiles from the files on
+disk with the project's solc settings. Hardhat's own artifacts can't be used: the FHEVM plugin rewrites
+`ZamaConfig.sol`'s local-mock entry at compile time, and Slither then rejects the artifacts as out of sync. The
+Sepolia entry is not touched, and it matches the SDK's Sepolia preset (ACL `0xf0Ff…433D`, KMSVerifier `0xbE0E…311A`).
+CI fails on any High finding.
+
+BlindMines.sol: 37 results (the same number for NaiveMines.sol).
+
+| Detector | Impact | Count | Disposition |
+|---|---|---:|---|
+| `unused-return` | Medium | 30 | **Accepted.** 26 are `FHE.allow*`, `allowThis`, `allowTransient` and `makePubliclyDecryptable`, which return their input handle for chaining; ignoring it is the documented FHEVM usage. 1 is `MinesMath.params` (only `words` is needed). 3 are `token.confidentialTransfer` of a refund, a payout or a pool withdrawal, which return the amount actually sent. These always send from the game's own balance, and that balance covers them by construction. The escrow invariant (`balance == pool + Σ(stake + locked)`) is checked after each of 520 random actions in the fuzz test, and the payout test checks the exact amount. A silent zero there would break that invariant. |
+| `reentrancy-no-eth` | Medium | 4 | **False positive.** The flagged external calls are FHEVM system calls (`FHE.fromExternal`, `FHE.ne/and/allow`, `makePubliclyDecryptable`, `checkSignatures`) to the protocol's fixed ACL, coprocessor and KMSVerifier contracts, not to user-supplied addresses. Every state-changing entry point (`play`, `reveal`, `settle`, `publishBoard`, `attestBoard`, `fundPool`, `withdrawPool`) is `nonReentrant`, and the "cross-function" readers Slither names are `view` getters. A malicious-token re-entry test (`ReentrantToken`) confirms the guard. |
+| `reentrancy-benign` | Low | 2 | False positive, same reason (state written after `fromExternal` / `checkSignatures`). |
+| `timestamp` | Low | 1 | **Accepted.** `settle` lets a stranger settle only after `IDLE_TIMEOUT`. A validator can shift the timestamp by seconds against a 30-minute timeout, and an idle settle pays an alive player at the current multiplier, so it cannot hurt the player. |
+
+NaiveMines adds 1 informational `dead-code` result. Its other findings mirror BlindMines'; it is a deliberately
+vulnerable control and is never offered to real players.
+
+**solhint**: 0 errors, 97 warnings (NatSpec completeness, named mapping parameters, gas-style hints). Test harnesses
+and mocks are excluded via `.solhintignore`.
+
+**ACL guard** (`check-no-board-allow.mjs`, in CI): fails the build if any production contract grants an ACL
+permission on a board handle, other than exactly one `allowThis(board)` and one `makePubliclyDecryptable(board)`
+inside `publishBoard`. Checked in both directions: it passes on the real code, and an injected
+`FHE.allow(board, msg.sender)` made it exit 1.
+
+**Client bundle secret scan** (`web/scripts/check-bundle-secrets.mjs`, in CI): searches `.next/static` for every
+server-side secret value from the environment (with and without `0x`), the secret variable names, and PEM blocks.
+Latest run: 215 files, 0 hits.
+
+## 8. Bugs found during testing, and fixes
+
+| # | Found by | Bug | Fix |
+|---|---|---|---|
+| 1 | Playwright (`tour.spec.ts`) | Each tour step is its own one-step driver.js tour, so driver.js labelled **every** step "Done" and disabled "Back". | Use `highlight()` with explicit buttons per popover. The test walks all 9 steps across 5 pages and checks that "Done" appears only on 9/9. |
+| 2 | Playwright + axe | `/verify/[id]` had no `<h1>` while loading, on error or when unconfigured (and was stuck on "Gathering evidence" with no contracts). | A heading in every state, plus a clear "Contracts not configured" message. |
+| 3 | Code review of the browser audit | The `/verify` page took the attested multiplier and clicks from the **settle** event, so the "outcome" check compared a value with itself. | Read them from `BoardAttested`. The shared audit now also requires attested clicks to equal settled clicks. Unit tests cover each tampered field. |
+| 4 | Code review of the Exploit Lab | The live attack had a fake "move Naive winnings aside" step. | Removed. Blind is played first, then Naive, so every displayed number comes from a real transaction. |
+| 5 | Production build check | Static prerendered pages can't carry a per-request CSP nonce, so scripts would have been blocked. | Dynamic rendering (`await headers()` in the layout). A Playwright test checks that the nonce changes per request. |
+| 6 | Constant-shape test | The first funded/refunded gas comparison differed by 37,000 gas. That came from cold storage for whichever player went first, not from the contract. | Warm-up round, and compare execution gas with calldata cost removed. Execution gas and HCU are now identical. |
+| 7 | Coverage run (50 boards) | With few boards, a CALM tile with zero mines gave a divide-by-zero correlation (NaN), and the test failed. | Skip zero-variance tile pairs, and require all 24 pairs to be defined at ≥ 1,000 boards. |
+| 8 | Sponsor code review | The exported `MockUSDT` ABI lacked `allowance`, so the sponsor's "approve only if needed" check would have failed at runtime. | Added it to `export-abi.mjs` and regenerated the ABI. |
+| 9 | axe on mobile (`/how-it-works`) | Wide tables scroll horizontally on phones but could not be reached by keyboard (`scrollable-region-focusable`, serious). | Each scroll container is a focusable, labelled region. |
+| 10 | ESLint (jsx-a11y) | `aria-pressed` on a `gridcell` (invalid role/attribute pair). | `aria-selected`. |
+| 11 | Slither | Slither refused Hardhat's artifacts (see §7). | Wrapper script that compiles the files on disk with the same settings. |
+
+## 9. Known limitations
+
+- **Sepolia evidence is pending.** The deployer wallet needs Sepolia ETH. Until then, every on-chain number in the
+  README and on the site is absent, not estimated, and the site shows "Contracts not configured".
+- **OZ confidential-contracts 0.5.3** sends 0 for a never-initialized balance instead of reverting with
+  `ERC7984ZeroBalance`. Blind Mines treats both the same way (see ARCHITECTURE.md, deviations).
+- Mock randomness is not network randomness; only the Sepolia statistics say anything about the entropy source.
+- The keeper runs on a GitHub Actions cron (every 10 minutes). GitHub can delay scheduled runs. Delay only postpones
+  publication and attestation; it cannot affect payouts.
+- Without Upstash Redis, local development uses an in-memory rate limiter. Production refuses to serve the sponsor
+  endpoints without Redis (unit-tested: the relayer proxy returns 503).
+- The cUSDT used here is Zama's test token with no value. Real-money wagering would need gaming licences.

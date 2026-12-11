@@ -32,7 +32,7 @@ export function LiveStats({ compact = false }: { compact?: boolean }) {
         <Stat label="Rounds played" value={data ? data.played.toString() : "…"} />
         <Stat label="Boards attested (KMS-verified)" value={attested !== undefined ? attested.toString() : "…"} />
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Mine rates per level">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Observed vs advertised mine rate per level</caption>
           <thead className="text-muted">

@@ -66,9 +66,13 @@ describe("Randomness (MOCK) — board bit statistics", function () {
       const corr = pair.map((both, t) => {
         const pa = counts[t] / N;
         const pb = counts[t + 1] / N;
-        return (both / N - pa * pb) / Math.sqrt(pa * (1 - pa) * pb * (1 - pb));
+        const v = pa * (1 - pa) * pb * (1 - pb);
+        // A tile with no mines (or all mines) in a small sample has zero variance: correlation is undefined, skip it.
+        return v === 0 ? NaN : (both / N - pa * pb) / Math.sqrt(v);
       });
-      const maxCorr = Math.max(...corr.map(Math.abs));
+      const defined = corr.filter((c) => !Number.isNaN(c));
+      expect(defined.length).to.be.greaterThan(N >= 1000 ? 23 : 0);
+      const maxCorr = Math.max(...defined.map(Math.abs));
 
       report[Level[level]] = {
         boards: N,

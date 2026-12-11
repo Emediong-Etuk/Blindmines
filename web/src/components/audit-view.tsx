@@ -98,7 +98,7 @@ export function AuditTable() {
         </p>
       )}
 
-      <div className="card overflow-x-auto p-0" data-tour="verify-table">
+      <div className="card overflow-x-auto p-0" tabIndex={0} role="region" aria-label="Rounds and their audit results" data-tour="verify-table">
         <table className="w-full min-w-[760px] text-left text-sm">
           <caption className="sr-only">Per-round verification checks</caption>
           <thead className="border-b hairline text-muted">
@@ -222,9 +222,17 @@ export function RoundAudit({ id }: { id: string }) {
     }
   };
 
-  if (!ADDRESSES.blindMines) return <p className="text-muted">Contracts not configured.</p>;
-  if (error) return <p className="text-coral">{error}</p>;
-  if (!row) return <p className="text-muted">Gathering evidence from the chain…</p>;
+  const pending = (msg: string, tone = "text-muted") => (
+    <div className="space-y-3">
+      <h1 className="font-display text-2xl">Round #{id}</h1>
+      <p className={tone} role="status">
+        {msg}
+      </p>
+    </div>
+  );
+  if (!ADDRESSES.blindMines) return pending("Contracts not configured.");
+  if (error) return pending(error, "text-coral");
+  if (!row) return pending("Gathering evidence from the chain…");
   const { ev, checks } = row;
   const links: [string, string | undefined][] = [
     ["Bet", ev.started?.txHash],

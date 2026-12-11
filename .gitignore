@@ -34,3 +34,6 @@ contracts/deployments/*
 playwright-report
 test-results
 web/public/proofs/
+e2e-results.json
+test-results/
+playwright-report/

@@ -93,15 +93,13 @@ export function TourRunner() {
       const attempt = () => {
         const el = step.el ? document.querySelector(step.el) : null;
         if (step.el && !el && tries++ < 20) return void setTimeout(attempt, 150);
-        d.current = driver({
-          popoverClass: "bm-tour",
+        // One driver per step (steps span pages), so use highlight(), not drive(): drive() treats a one-step tour as
+        // its last step ("Done", Back disabled). In highlight mode the buttons must be set on the popover itself.
+        const buttons = {
+          showButtons: ["next", "previous", "close"] as ("next" | "previous" | "close")[],
+          disableButtons: (s.i === 0 ? ["previous"] : []) as "previous"[],
           showProgress: true,
           progressText: `${s.i + 1} / ${steps.length}`,
-          allowKeyboardControl: true,
-          overlayOpacity: 0.65,
-          stagePadding: 6,
-          stageRadius: 12,
-          showButtons: ["next", "previous", "close"],
           nextBtnText: s.i === steps.length - 1 ? "Done" : "Next →",
           prevBtnText: "← Back",
           onNextClick: () => go(1),
@@ -110,9 +108,16 @@ export function TourRunner() {
             write(null);
             d.current?.destroy();
           },
-          steps: [{ element: el ?? undefined, popover: { title: step.title, description: step.body } }],
+        };
+        d.current = driver({
+          popoverClass: "bm-tour",
+          allowKeyboardControl: true,
+          overlayOpacity: 0.65,
+          stagePadding: 6,
+          stageRadius: 12,
+          ...buttons,
         });
-        d.current.drive();
+        d.current.highlight({ element: el ?? undefined, popover: { title: step.title, description: step.body, ...buttons } });
       };
       attempt();
     };

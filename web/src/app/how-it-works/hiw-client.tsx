@@ -68,7 +68,7 @@ export function HcuTable() {
   if (h === null) return <p className="text-muted">HCU report not published on this deployment (run <code>pnpm hcu</code>).</p>;
   const pct = (n: number, l: number) => `${((100 * n) / l).toFixed(1)}%`;
   return (
-    <div className="overflow-x-auto" data-tour="hcu">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Measured HCU per function" data-tour="hcu">
       <table className="w-full min-w-[640px] text-left text-sm">
         <caption className="pb-2 text-left text-xs text-muted">
           {h.source}, {new Date(h.measuredAt).toUTCString()}. Limits per tx: {h.limits.global.toLocaleString()} HCU global,{" "}

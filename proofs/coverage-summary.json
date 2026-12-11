@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-12-11T10:39:32.041Z",
+  "rows": [
+    {
+      "file": "BlindMines.sol",
+      "lines": {
+        "hit": 44,
+        "total": 44,
+        "pct": 100
+      },
+      "branches": {
+        "hit": 8,
+        "total": 8,
+        "pct": 100
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5,
+        "pct": 100
+      }
+    },
+    {
+      "file": "lib/MinesBoard.sol",
+      "lines": {
+        "hit": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "branches": {
+        "hit": 0,
+        "total": 0,
+        "pct": null
+      },
+      "functions": {
+        "hit": 1,
+        "total": 1,
+        "pct": 100
+      }
+    },
+    {
+      "file": "lib/MinesMath.sol",
+      "lines": {
+        "hit": 16,
+        "total": 16,
+        "pct": 100
+      },
+      "branches": {
+        "hit": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5,
+        "pct": 100
+      }
+    },
+    {
+      "file": "MinesCore.sol",
+      "lines": {
+        "hit": 109,
+        "total": 109,
+        "pct": 100
+      },
+      "branches": {
+        "hit": 50,
+        "total": 50,
+        "pct": 100
+      },
+      "functions": {
+        "hit": 23,
+        "total": 23,
+        "pct": 100
+      }
+    },
+    {
+      "file": "NaiveMines.sol",
+      "lines": {
+        "hit": 25,
+        "total": 25,
+        "pct": 100
+      },
+      "branches": {
+        "hit": 4,
+        "total": 8,
+        "pct": 50
+      },
+      "functions": {
+        "hit": 5,
+        "total": 5,
+        "pct": 100
+      }
+    }
+  ]
+}
