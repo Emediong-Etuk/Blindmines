@@ -207,10 +207,15 @@ async function main() {
           // an idle round must be settled before this player can start another one
           const active = await retryStale(() => ctx.game.activeRound(who.address, fresh()));
           if (active !== 0n) {
-            if (!IS_SEPOLIA) await ethers.provider.send("evm_increaseTime", [31 * 60]);
-            else console.log(`  player ${p} still has idle round #${active}; skipping to keep the batch moving`);
-            if (!IS_SEPOLIA) await sendLogged("BlindMines.settle(idle-by-stranger)", "BlindMines", () => ctx.game.connect(players[(p + 1) % PLAYERS]).settle(active), { roundId: active });
-            else continue;
+            if (!IS_SEPOLIA) {
+              await ethers.provider.send("evm_increaseTime", [31 * 60]);
+              await sendLogged("BlindMines.settle(idle-by-stranger)", "BlindMines", () => ctx.game.connect(players[(p + 1) % PLAYERS]).settle(active), { roundId: active });
+            } else {
+              // Idle scenarios run last, so an active round here is not one we left on purpose (e.g. a tx from an
+              // interrupted run that mined late). The player settles it and carries on.
+              console.log(`  [p${p}] settling unexpected active round #${active}`);
+              await sendLogged("BlindMines.settle(unexpected-active)", "BlindMines", () => ctx.game.connect(who).settle(active), { roundId: active });
+            }
           }
           console.log(`  [p${p}] ${await playScenario(ctx, who, sc, i)}`);
         } catch (e) {
