@@ -260,8 +260,11 @@ Latest run: 215 files, 0 hits.
 
 ## 9. Known limitations
 
-- **Sepolia evidence is pending.** The deployer wallet needs Sepolia ETH. Until then, every on-chain number in the
-  README and on the site is absent, not estimated, and the site shows "Contracts not configured".
+- **CLASSIC's observed mine rate (29.13 % over 32 boards) is outside its 95 % interval** (§6). We report it as
+  measured; more boards will tell noise from a randomness problem.
+- **Latency is tens of seconds** per action on Sepolia (§5): encryption, a block and a relayer decryption.
+- **The 30 latency rounds (#145 onward) are published and attested by the scheduled keeper**, not by the e2e script,
+  so they are not in the 144-round `pnpm verify` and `pnpm stats` above.
 - **OZ confidential-contracts 0.5.3** sends 0 for a never-initialized balance instead of reverting with
   `ERC7984ZeroBalance`. Blind Mines treats both the same way (see ARCHITECTURE.md, deviations).
 - Mock randomness is not network randomness; only the Sepolia statistics say anything about the entropy source.
