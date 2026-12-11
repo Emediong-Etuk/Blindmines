@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 type HcuRow = { fn: string; variant: string; hcu: number; depth: number; gas: string };
@@ -28,7 +28,7 @@ export function ArchitectureDiagram() {
         <g key={d}>
           <path d={d} stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" fill="none" />
           {!reduce && (
-            <motion.circle
+            <m.circle
               r="3"
               fill="#4FF3D2"
               initial={{ offsetDistance: "0%" }}

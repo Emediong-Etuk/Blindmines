@@ -13,7 +13,7 @@ import {
 import { ADDRESSES, txUrl } from "@/lib/config";
 import { gatherEvidence } from "@/lib/evidence";
 import { Board, tileStates } from "./board";
-import { useAccountCtx } from "./account";
+import { useAccountCtx } from "./account-ctx";
 import { useToast } from "./toast";
 import {
   attestBoard,

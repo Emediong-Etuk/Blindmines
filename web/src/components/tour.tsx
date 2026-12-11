@@ -1,7 +1,6 @@
 "use client";
 
-import "driver.js/dist/driver.css";
-import { driver, type Driver } from "driver.js";
+import type { Driver } from "driver.js";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -90,9 +89,9 @@ export function TourRunner() {
       };
       // Wait for the element (client components may still be mounting).
       let tries = 0;
-      const attempt = () => {
+      const attempt = async () => {
         const el = step.el ? document.querySelector(step.el) : null;
-        if (step.el && !el && tries++ < 20) return void setTimeout(attempt, 150);
+        if (step.el && !el && tries++ < 20) return void setTimeout(() => void attempt(), 150);
         // One driver per step (steps span pages), so use highlight(), not drive(): drive() treats a one-step tour as
         // its last step ("Done", Back disabled). In highlight mode the buttons must be set on the popover itself.
         const buttons = {
@@ -109,6 +108,9 @@ export function TourRunner() {
             d.current?.destroy();
           },
         };
+        const { driver } = await import("./tour-driver");
+        if (read()?.i !== s.i) return; // the step changed while driver.js was loading
+        d.current?.destroy();
         d.current = driver({
           popoverClass: "bm-tour",
           allowKeyboardControl: true,
@@ -119,7 +121,7 @@ export function TourRunner() {
         });
         d.current.highlight({ element: el ?? undefined, popover: { title: step.title, description: step.body, ...buttons } });
       };
-      attempt();
+      void attempt();
     };
     run();
     window.addEventListener(EVT, run);

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 const STEPS = [
   {
@@ -27,7 +27,7 @@ export function FairnessSteps() {
   return (
     <ol className="mt-6 grid gap-4 md:grid-cols-3">
       {STEPS.map((s, i) => (
-        <motion.li
+        <m.li
           key={s.n}
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -38,7 +38,7 @@ export function FairnessSteps() {
           <span className={`font-mono text-sm ${s.color}`}>{s.n}</span>
           <h3 className="mt-1 font-display text-lg">{s.title}</h3>
           <p className="mt-2 text-sm text-muted">{s.body}</p>
-        </motion.li>
+        </m.li>
       ))}
     </ol>
   );

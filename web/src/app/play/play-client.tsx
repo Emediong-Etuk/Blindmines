@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   LEVELS,
   LEVEL_NAMES,
@@ -17,7 +17,7 @@ import {
   popcount,
 } from "@blind-mines/shared";
 import { Board, tileStates } from "@/components/board";
-import { useAccountCtx } from "@/components/account";
+import { useAccountCtx } from "@/components/account-ctx";
 import { StartButtons, Steps } from "@/components/account-chip";
 import { useToast } from "@/components/toast";
 import { ADDRESSES, txUrl } from "@/lib/config";
@@ -482,9 +482,9 @@ function Ladder({ level, clicks, next, stake, selected }: { level: Level; clicks
     <div>
       <div className="flex items-baseline justify-between">
         <span className="text-sm text-muted">Multiplier</span>
-        <motion.span key={clicks} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="font-mono text-2xl tabular text-mint">
+        <m.span key={clicks} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="font-mono text-2xl tabular text-mint">
           {cur.toFixed(4)}×
-        </motion.span>
+        </m.span>
       </div>
       <ol className="mt-2 grid grid-cols-5 gap-1 text-center font-mono text-[11px]" aria-label="Next multipliers">
         {next.map((k, j) => (
@@ -544,7 +544,7 @@ function Result({ round, priv }: { round?: RoundView; priv: PrivateView }) {
   const refunded = priv.stake === 0n;
   return (
     <AnimatePresence>
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         className={`card p-4 ${won ? "border-gem/40" : refunded ? "border-amber/40" : "border-coral/40"}`}
@@ -556,7 +556,7 @@ function Result({ round, priv }: { round?: RoundView; priv: PrivateView }) {
         <p className="text-sm text-muted">
           {priv.lastError ? ERROR_TEXT[priv.lastError] : refunded ? "Nothing was taken." : `Stake ${formatCUSDT(priv.stake ?? 0n, 2)} · ${round.clicks} tiles opened.`}
         </p>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }

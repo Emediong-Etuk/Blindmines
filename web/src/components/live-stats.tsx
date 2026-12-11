@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { BlindMinesAbi, LEVELS, LEVEL_NAMES, Level, wilson } from "@blind-mines/shared";
-import { publicClient } from "@/lib/chain";
 import { ADDRESSES } from "@/lib/config";
 
 type S = { rounds: bigint; tiles: bigint; mines: bigint; wins: bigint; revealedTiles: bigint; revealedMines: bigint };
@@ -14,11 +13,15 @@ export function LiveStats({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     const game = ADDRESSES.blindMines;
     if (!game) return;
-    const pc = publicClient();
-    Promise.all([
-      pc.readContract({ address: game, abi: BlindMinesAbi, functionName: "nextRoundId" }),
-      ...[0, 1, 2].map((l) => pc.readContract({ address: game, abi: BlindMinesAbi, functionName: "stats", args: [l] })),
-    ])
+    // The RPC client (viem) is fetched after first paint: this section sits below the fold.
+    import("@/lib/chain")
+      .then(({ publicClient }) => {
+        const pc = publicClient();
+        return Promise.all([
+          pc.readContract({ address: game, abi: BlindMinesAbi, functionName: "nextRoundId" }),
+          ...[0, 1, 2].map((l) => pc.readContract({ address: game, abi: BlindMinesAbi, functionName: "stats", args: [l] })),
+        ]);
+      })
       .then(([next, ...stats]) => setData({ played: (next as bigint) - 1n, stats: stats as S[] }))
       .catch(() => setError(true));
   }, []);

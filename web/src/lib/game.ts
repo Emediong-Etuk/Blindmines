@@ -13,7 +13,7 @@ import {
 import { BlindMinesAbi, ERC7984Abi, Level } from "@blind-mines/shared";
 import type { ZamaSDK } from "@zama-fhe/sdk";
 import { ADDRESSES, CHAIN_ID } from "./config";
-import { encryptU64, publicDecrypt, userDecrypt } from "./fhe";
+import { loadFhe } from "./fhe-lazy";
 
 export const Status = { NONE: 0, ACTIVE: 1, SETTLED: 2, PUBLISHED: 3, ATTESTED: 4 } as const;
 export type StatusT = (typeof Status)[keyof typeof Status];
@@ -37,7 +37,7 @@ export type RoundView = {
   payout: Hex;
 };
 
-export type Ctx = { pc: PublicClient; wc: WalletClient; sdk: ZamaSDK; account: Address; game: Address };
+export type Ctx = { pc: PublicClient; wc: WalletClient; sdk: () => Promise<ZamaSDK>; account: Address; game: Address };
 
 /** Same ABI shape for both games (they share MinesCore). */
 const GAME_ABI = BlindMinesAbi;
@@ -193,7 +193,7 @@ export async function play(
   opts: { stake: bigint; level: Level; tiles: number; quick: boolean },
 ): Promise<PlayResult> {
   if (opts.quick && opts.tiles === 0) throw new UserFacingError("Pick at least one tile for a Quick round.");
-  const enc = await encryptU64(ctx.sdk, ctx.game, ctx.account, opts.stake);
+  const enc = await (await loadFhe()).encryptU64(await ctx.sdk(), ctx.game, ctx.account, opts.stake);
   const { receipt, hash, ms } = await send(ctx, {
     address: ctx.game,
     abi: GAME_ABI,
@@ -221,7 +221,7 @@ export async function publishBoard(ctx: Pick<Ctx, "pc" | "wc" | "account" | "gam
 
 /** Public-decrypt the board through the relayer and submit it with the KMS proof. */
 export async function attestBoard(ctx: Ctx, roundId: bigint, board: Hex) {
-  const { abiEncodedClearValues, decryptionProof } = await publicDecrypt(ctx.sdk, [board]);
+  const { abiEncodedClearValues, decryptionProof } = await (await loadFhe()).publicDecrypt(await ctx.sdk(), [board]);
   return send(ctx, {
     address: ctx.game,
     abi: GAME_ABI,
@@ -257,7 +257,7 @@ export async function decryptRound(ctx: Ctx, r: RoundView, withError = false): P
     });
     if (!isZeroHandle(errHandle)) items.push({ handle: errHandle, contract: ctx.game });
   }
-  const v = await userDecrypt(ctx.sdk, items);
+  const v = await (await loadFhe()).userDecrypt(await ctx.sdk(), items);
   const big = (h: Hex) => (h in v ? BigInt(v[h] as bigint) : isZeroHandle(h) ? 0n : undefined);
   const bool = (h: Hex) => (h in v ? Boolean(v[h]) : undefined);
   return {
@@ -277,7 +277,7 @@ export async function decryptBalance(ctx: Ctx): Promise<bigint> {
     args: [ctx.account],
   });
   if (isZeroHandle(h)) return 0n;
-  const v = await userDecrypt(ctx.sdk, [{ handle: h, contract: ADDRESSES.cUSDT }]);
+  const v = await (await loadFhe()).userDecrypt(await ctx.sdk(), [{ handle: h, contract: ADDRESSES.cUSDT }]);
   return BigInt(v[h] as bigint);
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
 type Kind = "info" | "success" | "error";
@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[min(92vw,380px)] flex-col gap-2">
         <AnimatePresence>
           {toasts.map((t) => (
-            <motion.div
+            <m.div
               key={t.id}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   view tx
                 </a>
               )}
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
       </div>

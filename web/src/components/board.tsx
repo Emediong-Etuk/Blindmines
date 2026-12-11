@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 
 export type TileState = "sealed" | "selected" | "pending" | "safe" | "mine" | "batch-hit" | "dim-safe" | "dim-mine";
@@ -110,7 +110,7 @@ export function Board({
         const interactive = !!onToggle && !disabled && (s === "sealed" || s === "selected");
         const revealed = s === "safe" || s === "mine" || s === "dim-safe" || s === "dim-mine";
         return (
-          <motion.button
+          <m.button
             key={i}
             type="button"
             aria-label={`Tile ${i + 1} (row ${Math.floor(i / 5) + 1}, column ${(i % 5) + 1}): ${LABEL[s]}`}
@@ -148,7 +148,7 @@ export function Board({
             {(s === "pending" || (s === "safe" && pingKey)) && !reduce && (
               <span key={pingKey} className="absolute inset-0 m-auto h-1/2 w-1/2 animate-ping-slow rounded-full border-2 border-mint" />
             )}
-          </motion.button>
+          </m.button>
         );
       })}
     </div>

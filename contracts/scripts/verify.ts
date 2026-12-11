@@ -60,7 +60,7 @@ async function main() {
   };
   console.log(`\nPASS ${pass.length} · PENDING ${pending.length} · FAIL ${fails.length} · ACL grants on ${liveBoards.length} unpublished board(s): ${liveGrants}`);
   for (const s of stats)
-    console.log(`  ${s.level.padEnd(8)} p=${s.p}  observed ${(s.observed * 100).toFixed(2)}% [${(s.ci95[0] * 100).toFixed(2)}, ${(s.ci95[1] * 100).toFixed(2)}] over ${s.tiles} tiles ${s.tiles ? (s.insideCI ? "✓ inside 95% CI" : "✗ outside 95% CI") : ""}`);
+    console.log(`  ${s.level.padEnd(8)} p=${s.p}  ${s.tiles ? `observed ${(s.observed * 100).toFixed(2)}% [${(s.ci95[0] * 100).toFixed(2)}, ${(s.ci95[1] * 100).toFixed(2)}] over ${s.tiles} tiles ${s.insideCI ? "✓ inside 95% CI" : "✗ outside 95% CI"}` : "observed n/a (no published boards yet)"}`);
 
   writeJson("audit-report.json", { summary, rounds: rows.map((r) => ({ ...r.e, verdict: r.verdict, checks: r.checks })) });
   const md = [

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { createWalletClient, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
@@ -9,7 +9,7 @@ import { Turnstile } from "@/components/turnstile";
 import { useToast } from "@/components/toast";
 import { chain, publicClient, transport } from "@/lib/chain";
 import { ADDRESSES, txUrl } from "@/lib/config";
-import { getSdk } from "@/lib/fhe";
+import { lazySdk } from "@/lib/fhe-lazy";
 import { decryptBalance, decryptRound, ensureOperator, explain, play, readRound, type Ctx } from "@/lib/game";
 
 type RoundRec = { game: string; roundId: string; txHash: string; requested: string; acceptedStake: string; won: boolean; promisedPayout: string; balanceDelta: string; phantom: boolean };
@@ -136,7 +136,7 @@ function SilentZeroDiagram() {
       </p>
       <ol className="mt-5 grid gap-3 md:grid-cols-5">
         {steps.map((s, i) => (
-          <motion.li
+          <m.li
             key={s.who}
             initial={{ opacity: 0, x: -10 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -146,7 +146,7 @@ function SilentZeroDiagram() {
           >
             <p className="font-mono text-xs text-muted">{i + 1}. {s.who}</p>
             <p className={`mt-1 ${s.c}`}>{s.text}</p>
-          </motion.li>
+          </m.li>
         ))}
       </ol>
     </section>
@@ -177,7 +177,7 @@ function LiveAttack() {
       if (!r.ok) throw new Error(b.error ?? "Funding failed");
       const pc = publicClient();
       const wc = createWalletClient({ account, chain, transport: transport() });
-      const sdk = getSdk(pc, wc);
+      const sdk = lazySdk(pc, wc);
       const out: LiveState = { step: "" };
       // Blind first: it accepts 0 and refunds, so Naive then also starts from exactly 1 unit.
       for (const [key, game] of [

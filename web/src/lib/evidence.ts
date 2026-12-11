@@ -5,7 +5,8 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { ACLAbi, BlindMinesAbi, type Level, type RoundEvidence } from "@blind-mines/shared";
 import { chain, publicClient, transport } from "./chain";
 import { ADDRESSES, DEPLOY_BLOCK } from "./config";
-import { getSdk } from "./fhe";
+import type { ZamaSDK } from "@zama-fhe/sdk";
+import { loadFhe } from "./fhe-lazy";
 import { indexRounds, type IndexedRound } from "./rounds";
 
 /**
@@ -35,9 +36,10 @@ async function aclGrants(pc: PublicClient, game: Address, from: bigint, to: bigi
   return grants;
 }
 
-let anonSdk: ReturnType<typeof getSdk> | undefined;
+let anonSdk: ZamaSDK | undefined;
 /** Public decryption needs no signer; the SDK config still wants a wallet client, so we give it a throwaway one. */
-function publicSdk() {
+async function publicSdk() {
+  const { getSdk } = await loadFhe();
   if (!anonSdk) {
     const wc = createWalletClient({ account: privateKeyToAccount(generatePrivateKey()), chain, transport: transport() });
     anonSdk = getSdk(publicClient(), wc);
@@ -154,7 +156,7 @@ export async function gatherEvidence(
     };
     if (opts.relayer && Number(r.status) >= 3) {
       try {
-        const res = await publicSdk().decryption.decryptPublicValues([r.board]);
+        const res = await (await publicSdk()).decryption.decryptPublicValues([r.board]);
         const v = res.clearValues[r.board] ?? Object.values(res.clearValues)[0];
         ev.relayerClear = Number(v);
       } catch (e) {

@@ -13,7 +13,8 @@
     "check:bundle": "node scripts/check-bundle-secrets.mjs",
     "predev": "node scripts/sync-proofs.mjs",
     "prebuild": "node scripts/sync-proofs.mjs",
-    "present": "node scripts/present.mjs"
+    "present": "node scripts/present.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@blind-mines/shared": "workspace:*",

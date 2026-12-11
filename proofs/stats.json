@@ -1,0 +1,470 @@
+{
+  "label": "SEPOLIA",
+  "network": "sepolia",
+  "generatedAt": "2026-12-11T19:35:22.714Z",
+  "attestedBoards": 144,
+  "levels": [
+    {
+      "level": "CALM",
+      "p": 0.125,
+      "rounds": 34,
+      "tiles": 850,
+      "mines": 104,
+      "observed": 0.1223529411764706,
+      "ci95": [
+        0.10200612675482106,
+        0.14609797124180968
+      ],
+      "insideCI": true,
+      "revealedTiles": 111,
+      "revealedMines": 16,
+      "wins": 19
+    },
+    {
+      "level": "CLASSIC",
+      "p": 0.25,
+      "rounds": 32,
+      "tiles": 800,
+      "mines": 233,
+      "observed": 0.29125,
+      "ci95": [
+        0.2608230601645917,
+        0.32367219362670246
+      ],
+      "insideCI": false,
+      "revealedTiles": 118,
+      "revealedMines": 39,
+      "wins": 9
+    },
+    {
+      "level": "WILD",
+      "p": 0.5,
+      "rounds": 78,
+      "tiles": 1950,
+      "mines": 991,
+      "observed": 0.5082051282051282,
+      "ci95": [
+        0.4860211732483327,
+        0.5303568176798982
+      ],
+      "insideCI": true,
+      "revealedTiles": 94,
+      "revealedMines": 39,
+      "wins": 46
+    }
+  ],
+  "perTile": [
+    {
+      "level": "CALM",
+      "boards": 34,
+      "counts": [
+        11,
+        2,
+        5,
+        2,
+        3,
+        2,
+        7,
+        2,
+        4,
+        5,
+        4,
+        3,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        2,
+        6,
+        6,
+        1,
+        5,
+        4,
+        3
+      ],
+      "expectedPerTile": 4.25,
+      "chi2": 24.367647058823533,
+      "dof": 24,
+      "pValue": 0.44076825773011163
+    },
+    {
+      "level": "CLASSIC",
+      "boards": 32,
+      "counts": [
+        9,
+        5,
+        18,
+        16,
+        9,
+        6,
+        8,
+        9,
+        13,
+        8,
+        12,
+        8,
+        9,
+        12,
+        9,
+        2,
+        9,
+        13,
+        10,
+        7,
+        9,
+        11,
+        8,
+        8,
+        5
+      ],
+      "expectedPerTile": 8,
+      "chi2": 40.625,
+      "dof": 24,
+      "pValue": 0.018344670477439706
+    },
+    {
+      "level": "WILD",
+      "boards": 78,
+      "counts": [
+        32,
+        42,
+        47,
+        42,
+        43,
+        34,
+        38,
+        40,
+        35,
+        43,
+        39,
+        48,
+        42,
+        37,
+        48,
+        36,
+        37,
+        32,
+        36,
+        39,
+        45,
+        36,
+        43,
+        42,
+        35
+      ],
+      "expectedPerTile": 39,
+      "chi2": 13.794871794871792,
+      "dof": 24,
+      "pValue": 0.9510794498308746
+    }
+  ],
+  "winByK": [
+    {
+      "level": "CALM",
+      "k": 1,
+      "rounds": 9,
+      "wins": 8,
+      "observed": 0.8888888888888888,
+      "ci95": [
+        0.5649937852319399,
+        0.9801096286728695
+      ],
+      "expected": 0.875,
+      "insideCI": true
+    },
+    {
+      "level": "CALM",
+      "k": 2,
+      "rounds": 7,
+      "wins": 4,
+      "observed": 0.5714285714285714,
+      "ci95": [
+        0.2504542304090258,
+        0.8417830777373732
+      ],
+      "expected": 0.765625,
+      "insideCI": true
+    },
+    {
+      "level": "CALM",
+      "k": 3,
+      "rounds": 4,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.48990002040399916
+      ],
+      "expected": 0.669921875,
+      "insideCI": false
+    },
+    {
+      "level": "CALM",
+      "k": 4,
+      "rounds": 3,
+      "wins": 2,
+      "observed": 0.6666666666666666,
+      "ci95": [
+        0.2076549551264879,
+        0.9385096847238394
+      ],
+      "expected": 0.586181640625,
+      "insideCI": true
+    },
+    {
+      "level": "CALM",
+      "k": 5,
+      "rounds": 4,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.48990002040399916
+      ],
+      "expected": 0.512908935546875,
+      "insideCI": false
+    },
+    {
+      "level": "CALM",
+      "k": 6,
+      "rounds": 1,
+      "wins": 1,
+      "observed": 1,
+      "ci95": [
+        0.20654329147389294,
+        1
+      ],
+      "expected": 0.4487953186035156,
+      "insideCI": true
+    },
+    {
+      "level": "CALM",
+      "k": 7,
+      "rounds": 2,
+      "wins": 2,
+      "observed": 1,
+      "ci95": [
+        0.34237195288961925,
+        1
+      ],
+      "expected": 0.39269590377807617,
+      "insideCI": true
+    },
+    {
+      "level": "CALM",
+      "k": 8,
+      "rounds": 3,
+      "wins": 1,
+      "observed": 0.3333333333333333,
+      "ci95": [
+        0.0614903152761605,
+        0.7923450448735121
+      ],
+      "expected": 0.34360891580581665,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 1,
+      "rounds": 5,
+      "wins": 2,
+      "observed": 0.4,
+      "ci95": [
+        0.1176182311592533,
+        0.769280067791163
+      ],
+      "expected": 0.75,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 2,
+      "rounds": 3,
+      "wins": 2,
+      "observed": 0.6666666666666666,
+      "ci95": [
+        0.2076549551264879,
+        0.9385096847238394
+      ],
+      "expected": 0.5625,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 3,
+      "rounds": 9,
+      "wins": 2,
+      "observed": 0.2222222222222222,
+      "ci95": [
+        0.06322376231222723,
+        0.5474166563271946
+      ],
+      "expected": 0.421875,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 4,
+      "rounds": 3,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.5615060804490177
+      ],
+      "expected": 0.31640625,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 5,
+      "rounds": 5,
+      "wins": 1,
+      "observed": 0.2,
+      "ci95": [
+        0.03622316096978745,
+        0.6244717358814613
+      ],
+      "expected": 0.2373046875,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 6,
+      "rounds": 1,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.7934567085261071
+      ],
+      "expected": 0.177978515625,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 7,
+      "rounds": 3,
+      "wins": 1,
+      "observed": 0.3333333333333333,
+      "ci95": [
+        0.0614903152761605,
+        0.7923450448735121
+      ],
+      "expected": 0.13348388671875,
+      "insideCI": true
+    },
+    {
+      "level": "CLASSIC",
+      "k": 8,
+      "rounds": 2,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.6576280471103807
+      ],
+      "expected": 0.1001129150390625,
+      "insideCI": true
+    },
+    {
+      "level": "WILD",
+      "k": 1,
+      "rounds": 58,
+      "wins": 34,
+      "observed": 0.5862068965517241,
+      "ci95": [
+        0.4579817755925391,
+        0.7037216732186171
+      ],
+      "expected": 0.5,
+      "insideCI": true
+    },
+    {
+      "level": "WILD",
+      "k": 2,
+      "rounds": 5,
+      "wins": 2,
+      "observed": 0.4,
+      "ci95": [
+        0.1176182311592533,
+        0.769280067791163
+      ],
+      "expected": 0.25,
+      "insideCI": true
+    },
+    {
+      "level": "WILD",
+      "k": 4,
+      "rounds": 1,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.7934567085261071
+      ],
+      "expected": 0.0625,
+      "insideCI": true
+    },
+    {
+      "level": "WILD",
+      "k": 5,
+      "rounds": 2,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.6576280471103807
+      ],
+      "expected": 0.03125,
+      "insideCI": true
+    },
+    {
+      "level": "WILD",
+      "k": 6,
+      "rounds": 2,
+      "wins": 0,
+      "observed": 0,
+      "ci95": [
+        0,
+        0.6576280471103807
+      ],
+      "expected": 0.015625,
+      "insideCI": true
+    }
+  ],
+  "revealed": [
+    {
+      "level": "CALM",
+      "revealedTiles": 111,
+      "revealedMines": 16,
+      "observed": 0.14414414414414414,
+      "ci95": [
+        0.09071442330382282,
+        0.22138154192132206
+      ]
+    },
+    {
+      "level": "CLASSIC",
+      "revealedTiles": 118,
+      "revealedMines": 39,
+      "observed": 0.3305084745762712,
+      "ci95": [
+        0.2521555893386995,
+        0.4195493127637022
+      ]
+    },
+    {
+      "level": "WILD",
+      "revealedTiles": 94,
+      "revealedMines": 39,
+      "observed": 0.4148936170212766,
+      "ci95": [
+        0.32054873736395484,
+        0.5159216392447679
+      ]
+    }
+  ]
+}

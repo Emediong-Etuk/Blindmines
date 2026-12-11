@@ -1,13 +1,12 @@
 "use client";
 
-import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAccount } from "wagmi";
 import { formatCUSDT } from "@blind-mines/shared";
-import { useAccountCtx } from "./account";
+import { useAccountCtx } from "./account-ctx";
 import { useToast } from "./toast";
 import { Turnstile } from "./turnstile";
-import { decryptBalance, explain } from "@/lib/game";
+// @/lib/game (viem, ABIs) is imported on use: this chip is on every page, including the light ones.
+const game = () => import("@/lib/game");
 import { addressUrl, txUrl } from "@/lib/config";
 
 const short = (a?: string) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "");
@@ -15,14 +14,34 @@ const short = (a?: string) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "");
 /** Header chip: "Play as guest" / "Connect wallet", or the active account with its panel. */
 export function AccountChip() {
   const acc = useAccountCtx();
-  const wagmi = useAccount();
   const [open, setOpen] = useState(false);
 
-  if (acc.mode === "wallet" || (wagmi.isConnected && !acc.mode)) {
+  if (acc.mode === "wallet" || (acc.walletConnected && !acc.mode)) {
+    const chip = "flex items-center gap-2 rounded-md border hairline bg-surface px-3 py-1.5 text-sm";
+    if (!acc.walletConnected)
+      return (
+        <button type="button" className={chip} onClick={() => acc.openConnect()}>
+          Connect wallet
+        </button>
+      );
+    if (!acc.chainOk)
+      return (
+        <button type="button" className={`${chip} text-coral`} onClick={() => acc.openChain()}>
+          Switch to Sepolia
+        </button>
+      );
     return (
-      <div onClick={() => !acc.mode && acc.chooseWallet()}>
-        <ConnectButton chainStatus="icon" showBalance={false} accountStatus="address" />
-      </div>
+      <button
+        type="button"
+        className={chip}
+        onClick={() => {
+          if (!acc.mode) acc.chooseWallet();
+          acc.openAccount();
+        }}
+      >
+        <span className="h-2 w-2 rounded-full bg-mint" aria-hidden />
+        <span className="font-mono">{short(acc.walletAddress)}</span>
+      </button>
     );
   }
   if (acc.mode === "guest" && acc.address) {
@@ -60,7 +79,7 @@ export function StartButtons({ compact = false }: { compact?: boolean }) {
         await acc.startGuest(token);
         toast.push("success", "Guest wallet funded. Setting up encryption in the background…");
       } catch (e) {
-        toast.push("error", explain(e));
+        toast.push("error", (await game()).explain(e));
       } finally {
         setBusy(false);
         setNeedCaptcha(false);
@@ -87,20 +106,16 @@ export function StartButtons({ compact = false }: { compact?: boolean }) {
         {busy ? "Creating guest wallet…" : compact ? "Play as guest" : "Play instantly — no wallet"}
       </button>
       {!compact && (
-        <ConnectButton.Custom>
-          {({ openConnectModal }) => (
-            <button
-              type="button"
-              onClick={() => {
-                acc.chooseWallet();
-                openConnectModal();
-              }}
-              className="rounded-lg border hairline px-6 py-3 text-ink hover:bg-surface-2"
-            >
-              Connect wallet
-            </button>
-          )}
-        </ConnectButton.Custom>
+        <button
+          type="button"
+          onClick={() => {
+            acc.chooseWallet();
+            acc.openConnect();
+          }}
+          className="rounded-lg border hairline px-6 py-3 text-ink hover:bg-surface-2"
+        >
+          Connect wallet
+        </button>
       )}
       {needCaptcha && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal aria-label="Checking you are human">
@@ -140,7 +155,8 @@ function GuestPanel({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const c = acc.ctx();
     if (!c || !acc.ready) return;
-    decryptBalance(c)
+    game()
+      .then((g) => g.decryptBalance(c))
       .then((b) => setBalance(formatCUSDT(b, 2)))
       .catch(() => setBalance(undefined));
   }, [acc]);
@@ -198,7 +214,7 @@ function GuestPanel({ onClose }: { onClose: () => void }) {
                 const h = await acc.topUp(t);
                 toast.push("success", "Sent more Sepolia ETH.", txUrl(h));
               } catch (e) {
-                toast.push("error", explain(e));
+                toast.push("error", (await game()).explain(e));
               } finally {
                 setTopping(false);
               }
