@@ -10,6 +10,8 @@ import { NextRequest, NextResponse } from "next/server";
  */
 const CONNECT = [
   "'self'",
+  // The Zama SDK's encrypt worker probes `fetch("data:…")` support; a data: URL can't send anything anywhere.
+  "data:",
   "https://ethereum-sepolia-rpc.publicnode.com",
   "wss://ethereum-sepolia-rpc.publicnode.com",
   "https://rpc.sepolia.org",

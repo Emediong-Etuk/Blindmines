@@ -54,7 +54,7 @@ const loadPrefs = (): Prefs => {
   }
 };
 
-type Phase = "idle" | "encrypting" | "betting" | "revealing" | "settling" | "publishing" | "attesting";
+type Phase = "idle" | "approving" | "encrypting" | "betting" | "revealing" | "settling" | "publishing" | "attesting";
 
 export function PlayClient() {
   const acc = useAccountCtx();
@@ -167,6 +167,7 @@ export function PlayClient() {
     const c = acc.ctx();
     if (!c || stakeErr) return;
     try {
+      setPhase("approving");
       if (!(await isOperator(c.pc, c.account, c.game))) {
         toast.push("info", "One-time approval: let the game pull your stake for 30 days (revocable).");
         await ensureOperator(c);
@@ -408,8 +409,10 @@ export function PlayClient() {
               onClick={onPlay}
               className="mt-4 w-full rounded-lg bg-mint px-4 py-3 font-semibold text-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {phase === "encrypting"
-                ? "Encrypting stake…"
+              {phase === "approving"
+                ? "Approving the game…"
+                : phase === "encrypting"
+                  ? "Encrypting stake…"
                 : phase === "betting"
                   ? "Sealing board…"
                   : prefs.mode === "quick"

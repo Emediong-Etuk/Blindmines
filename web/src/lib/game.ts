@@ -102,8 +102,11 @@ async function send(
   await assertChain(ctx.wc);
   const t0 = performance.now();
   try {
+    // Simulate with the wallet client's own account object, not the bare address: viem carries the simulated
+    // account into `request`, and a bare address makes writeContract ask the RPC node to sign
+    // (eth_sendTransaction), which fails for a guest burner ("unknown account").
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { request } = await ctx.pc.simulateContract({ ...(req as any), account: ctx.account });
+    const { request } = await ctx.pc.simulateContract({ ...(req as any), account: ctx.wc.account ?? ctx.account });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hash = await ctx.wc.writeContract(request as any);
     const receipt = await ctx.pc.waitForTransactionReceipt({ hash, pollingInterval: 1_500, timeout: 180_000 });
@@ -114,16 +117,26 @@ async function send(
   }
 }
 
+// One approval in flight per account: background setup and the first Play click can both ask for it.
+const operatorInFlight = new Map<string, Promise<Hex | null>>();
+
 export async function ensureOperator(ctx: Ctx): Promise<Hex | null> {
-  if (await isOperator(ctx.pc, ctx.account, ctx.game)) return null;
-  const until = Math.floor(Date.now() / 1000) + OPERATOR_TTL_S;
-  const { hash } = await send(ctx, {
-    address: ADDRESSES.cUSDT,
-    abi: ERC7984Abi,
-    functionName: "setOperator",
-    args: [ctx.game, until],
-  });
-  return hash;
+  const key = `${ctx.account}:${ctx.game}`.toLowerCase();
+  const running = operatorInFlight.get(key);
+  if (running) return running;
+  const p = (async () => {
+    if (await isOperator(ctx.pc, ctx.account, ctx.game)) return null;
+    const until = Math.floor(Date.now() / 1000) + OPERATOR_TTL_S;
+    const { hash } = await send(ctx, {
+      address: ADDRESSES.cUSDT,
+      abi: ERC7984Abi,
+      functionName: "setOperator",
+      args: [ctx.game, until],
+    });
+    return hash;
+  })().finally(() => operatorInFlight.delete(key));
+  operatorInFlight.set(key, p);
+  return p;
 }
 
 /** "Revoke operator": sets the expiry to now. */

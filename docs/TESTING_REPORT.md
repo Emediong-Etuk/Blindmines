@@ -199,6 +199,9 @@ Latest run: 215 files, 0 hits.
 | 24 | Same test | After a failed grant the play page said "Finishing setup…" forever, with no way to retry there. | The error is shown with a retry button; "Finishing setup…" is hidden on error. |
 | 25 | Lighthouse | `/verify` had CLS 0.45 (mobile) and 0.895 (desktop): the summary line and download button appeared above the table when ~100 rounds arrived at once. | Both are always rendered and the table keeps a minimum height while loading: CLS 0.008 / 0.001. |
 | 26 | Sepolia e2e finalize | The keeper loop pinned reads to the script's last mined block; after a 20-minute pass that block was > 128 blocks old and the public RPC refused it as an archive request. | Finalize reads at `latest`; `E2E_FINALIZE_ONLY=1` resumes the keeper phase without any player action. |
+| 27 | Browser test of a guest **Quick round** on Sepolia | **The guest could not play at all.** `send()` simulated with `account: <address>`; viem carries that account into the request, so `writeContract` sent `eth_sendTransaction` and asked the public node to sign: "unknown account", shown as "HTTP request failed". The Playwright suite never sent a real transaction, so it could not catch this. | Simulate with the wallet client's own account object (a LocalAccount for guests signs in the browser). Re-test: round #141 sealed and settled from a fresh browser, all four setup steps green. |
+| 28 | Same test | The first Play click waits for the one-time game approval, but the button showed nothing for ~12 s; background setup could send a second `setOperator` at the same time. | An "Approving the game…" state, and one approval in flight per account. |
+| 29 | Same test | The SDK's encrypt worker probes `fetch("data:…")`, which the CSP blocked (console error). | `data:` allowed in `connect-src` (it cannot reach any host). |
 
 ## 9. Known limitations
 
